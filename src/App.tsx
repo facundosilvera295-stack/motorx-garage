@@ -1,0 +1,82 @@
+import { useState } from 'react'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import Navbar from './components/Navbar'
+import Footer from './components/Footer'
+import CartDrawer from './components/CartDrawer'
+import Home from './pages/Home'
+import Products from './pages/Products'
+import Categories from './pages/Categories'
+import Offers from './pages/Offers'
+import Contact from './pages/Contact'
+import AdminLogin from './pages/admin/AdminLogin'
+import AdminLayout from './pages/admin/AdminLayout'
+import AdminProducts from './pages/admin/AdminProducts'
+import AdminCategories from './pages/admin/AdminCategories'
+import AdminOffers from './pages/admin/AdminOffers'
+import AdminOrders from './pages/admin/AdminOrders'
+import AdminSettings from './pages/admin/AdminSettings'
+import { useCart } from './hooks/useCart'
+import { useSiteConfig } from './hooks/useSiteConfig'
+import type { Product } from './types'
+
+function AppContent() {
+  const location = useLocation()
+  const isAdmin = location.pathname.startsWith('/admin')
+  const { items, addItem, removeItem, updateQuantity, clearCart, total, count } = useCart()
+  const { config } = useSiteConfig()
+  const [cartOpen, setCartOpen] = useState(false)
+
+  const whatsappNumber = config.whatsapp_number || '+595000000000'
+
+  const handleAddToCart = (product: Product) => {
+    addItem(product)
+    setCartOpen(true)
+  }
+
+  if (isAdmin) {
+    return (
+      <Routes>
+        <Route path="/admin" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route path="dashboard" element={<AdminProducts />} />
+          <Route path="categories" element={<AdminCategories />} />
+          <Route path="offers" element={<AdminOffers />} />
+          <Route path="orders" element={<AdminOrders />} />
+          <Route path="settings" element={<AdminSettings />} />
+        </Route>
+      </Routes>
+    )
+  }
+
+  return (
+    <>
+      <Navbar cartCount={count} onCartClick={() => setCartOpen(true)} />
+      <CartDrawer
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        items={items}
+        total={total}
+        whatsappNumber={whatsappNumber}
+        onRemove={removeItem}
+        onUpdateQuantity={updateQuantity}
+        onClear={clearCart}
+      />
+      <Routes>
+        <Route path="/" element={<Home whatsappNumber={whatsappNumber} config={config} onAddToCart={handleAddToCart} />} />
+        <Route path="/productos" element={<Products whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
+        <Route path="/categorias" element={<Categories />} />
+        <Route path="/ofertas" element={<Offers whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
+        <Route path="/contacto" element={<Contact config={config} />} />
+      </Routes>
+      <Footer />
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
+  )
+}
