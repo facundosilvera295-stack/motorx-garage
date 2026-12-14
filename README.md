@@ -27,7 +27,8 @@ VITE_SUPABASE_ANON_KEY=tu-anon-key-aqui
 2. Ejecuta el contenido de `supabase/migration.sql`
 3. Ve a **Settings > API > Exposed schemas** y agrega `motorx_garage`
 4. Aplica `supabase/admin-security.sql` para activar los permisos del panel y preparar el almacenamiento de imágenes.
-5. Asigna el permiso a la cuenta confirmada según [la guía de administración](supabase/create-admin.md).
+5. Aplica `supabase/checkout-orders.sql` para validar los pedidos del carrito con el catálogo vigente.
+6. Asigna el permiso a la cuenta confirmada según [la guía de administración](supabase/create-admin.md).
 
 ### 3. Vercel
 

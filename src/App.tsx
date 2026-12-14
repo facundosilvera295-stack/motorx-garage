@@ -9,6 +9,7 @@ import Products from './pages/Products'
 import Categories from './pages/Categories'
 import Offers from './pages/Offers'
 import Contact from './pages/Contact'
+import Checkout from './pages/Checkout'
 import AdminLogin from './pages/admin/AdminLogin'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminProducts from './pages/admin/AdminProducts'
@@ -23,7 +24,7 @@ import type { Product } from './types'
 function AppContent() {
   const location = useLocation()
   const isAdmin = location.pathname.startsWith('/admin')
-  const { items, addItem, removeItem, updateQuantity, clearCart, total, count } = useCart()
+  const { items, addItem, removeItem, updateQuantity, clearCart, completeOrder, total, count } = useCart()
   const { config } = useSiteConfig()
   const [cartOpen, setCartOpen] = useState(false)
 
@@ -68,6 +69,7 @@ function AppContent() {
         <Route path="/productos" element={<Products whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
         <Route path="/categorias" element={<Categories />} />
         <Route path="/ofertas" element={<Offers whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
+        <Route path="/finalizar-compra" element={<Checkout items={items} total={total} onOrderPlaced={completeOrder} />} />
         <Route path="/contacto" element={<Contact config={config} />} />
       </Routes>
       <Footer />

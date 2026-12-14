@@ -36,7 +36,7 @@ export default function CartDrawer({ open, onClose, items, total, whatsappNumber
       )}
       <div
         inert={!open}
-        className={`fixed top-0 right-0 h-full w-full max-w-md bg-[#141414] border-l border-[#2d2d2d] z-50 transform transition-transform duration-300 ${
+        className={`fixed top-0 right-0 h-dvh w-full max-w-md bg-[#141414] border-l border-[#2d2d2d] z-50 transform transition-transform duration-300 ${
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -60,7 +60,7 @@ export default function CartDrawer({ open, onClose, items, total, whatsappNumber
             </div>
           ) : (
             <>
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
                 {items.map(item => (
                   <div key={item.product.id} className="flex gap-3 bg-[#1e1e1e] rounded-lg p-3 border border-[#2d2d2d]">
                     <div className="w-16 h-16 rounded-lg bg-[#0a0a0a] overflow-hidden shrink-0">
@@ -104,6 +104,13 @@ export default function CartDrawer({ open, onClose, items, total, whatsappNumber
                   <span className="text-gray-400">Total:</span>
                   <span className="text-2xl font-bold text-white">{formatPrice(total)}</span>
                 </div>
+                <Link
+                  to="/finalizar-compra"
+                  onClick={onClose}
+                  className="flex items-center justify-center gap-2 w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
+                >
+                  Finalizar compra
+                </Link>
                 <a
                   href={buildWhatsAppUrl(whatsappNumber, buildOrderMessage())}
                   target="_blank"

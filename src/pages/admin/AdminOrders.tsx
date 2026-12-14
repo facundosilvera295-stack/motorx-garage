@@ -56,8 +56,10 @@ export default function AdminOrders() {
               <button onClick={() => setViewing(null)} className="text-gray-400 hover:text-white"><X className="w-5 h-5" /></button>
             </div>
             <div className="p-4 space-y-3">
+              <p className="text-sm break-all"><span className="text-gray-400">Número de pedido:</span> <span className="text-white">{viewing.id}</span></p>
               {viewing.customer_name && <p className="text-sm"><span className="text-gray-400">Cliente:</span> <span className="text-white">{viewing.customer_name}</span></p>}
               {viewing.customer_phone && <p className="text-sm"><span className="text-gray-400">Teléfono:</span> <span className="text-white">{viewing.customer_phone}</span></p>}
+              {viewing.customer_email && <p className="text-sm break-all"><span className="text-gray-400">Correo electrónico:</span> <span className="text-white">{viewing.customer_email}</span></p>}
               <p className="text-sm"><span className="text-gray-400">Fecha:</span> <span className="text-white">{new Date(viewing.created_at).toLocaleString('es')}</span></p>
               <div className="border-t border-[#2d2d2d] pt-3">
                 <p className="text-gray-400 text-sm mb-2">Productos:</p>

@@ -39,7 +39,7 @@ export interface Order {
   customer_name: string | null
   customer_phone: string | null
   customer_email: string | null
-  items: CartItem[]
+  items: { product: Pick<Product, 'id' | 'name' | 'price'>; quantity: number }[]
   total: number
   status: string
   notes: string | null

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { MessageCircle, Phone, MapPin, Clock, Mail } from 'lucide-react'
 import { buildWhatsAppUrl } from '../lib/format'
+import AppointmentForm from '../components/AppointmentForm'
 
 interface ContactProps {
   config: Record<string, string>
@@ -54,6 +55,8 @@ export default function Contact({ config }: ContactProps) {
             Abrir WhatsApp
           </a>
         </motion.div>
+
+        <AppointmentForm whatsapp={config.whatsapp_number} />
 
         {/* Contact Info */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

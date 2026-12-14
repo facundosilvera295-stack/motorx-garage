@@ -53,10 +53,18 @@ export function useCart() {
     )
   }, [])
 
+  const completeOrder = useCallback((ordered: CartItem[]) => {
+    const quantities = new Map(ordered.map(({ product, quantity }) => [product.id, quantity]))
+    setItems(current => current.flatMap(item => {
+      const quantity = item.quantity - (quantities.get(item.product.id) || 0)
+      return quantity > 0 ? [{ ...item, quantity }] : []
+    }))
+  }, [])
+
   const clearCart = useCallback(() => setItems([]), [])
 
   const total = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0)
   const count = items.reduce((sum, i) => sum + i.quantity, 0)
 
-  return { items, addItem, removeItem, updateQuantity, clearCart, total, count }
+  return { items, addItem, removeItem, updateQuantity, clearCart, completeOrder, total, count }
 }
