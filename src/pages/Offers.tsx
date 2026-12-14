@@ -48,10 +48,10 @@ export default function Offers({ whatsappNumber, onAddToCart }: OffersProps) {
         </motion.div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="catalog-grid">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="bg-[#1e1e1e] rounded-xl border border-[#2d2d2d] animate-pulse">
-                <div className="aspect-square bg-[#2d2d2d] rounded-t-xl" />
+                <div className="catalog-product-media bg-[#2d2d2d] rounded-t-xl" />
                 <div className="p-4 space-y-3">
                   <div className="h-4 bg-[#2d2d2d] rounded w-3/4" />
                   <div className="h-6 bg-[#2d2d2d] rounded w-1/3" />
@@ -66,7 +66,7 @@ export default function Offers({ whatsappNumber, onAddToCart }: OffersProps) {
             <p className="text-gray-500 text-sm mt-2">Vuelve pronto para ver nuevas promociones</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="catalog-grid">
             {offers.map(product => (
               <ProductCard
                 key={product.id}

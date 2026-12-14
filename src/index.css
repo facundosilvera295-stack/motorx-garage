@@ -55,8 +55,8 @@ body {
 }
 
 .garage-hero {
-  min-height: max(42rem, 92svh);
-  padding-block: 7rem 8rem;
+  min-height: clamp(34rem, 80svh, 56rem);
+  padding-block: 6.25rem 7.5rem;
   isolation: isolate;
   background: #110b0c;
 }
@@ -70,13 +70,14 @@ body {
 
 .garage-hero-photo {
   background: url('/images/taller-motorx.webp') center 60% / cover;
-  animation: garage-background 20s ease-in-out infinite alternate;
+  filter: brightness(1.17);
+  animation: garage-background 4.4s ease-out both;
 }
 
 .garage-hero-shade {
   background:
-    linear-gradient(0deg, #0a0a0a, transparent 42%),
-    linear-gradient(90deg, rgb(8 7 8 / 96%), rgb(13 6 8 / 76%) 46%, rgb(27 9 12 / 27%));
+    linear-gradient(0deg, #0a0a0a, transparent 24%),
+    linear-gradient(90deg, rgb(8 7 8 / 80%), rgb(13 6 8 / 45%) 44%, rgb(27 9 12 / 4%) 78%);
 }
 
 .garage-title {
@@ -128,17 +129,17 @@ body {
   color: #f87171;
   opacity: .78;
   filter: drop-shadow(0 0 7px currentColor);
-  animation: garage-car-pass 13.5s linear infinite;
+  animation: garage-car-pass 4.7s linear both;
 }
 
 .garage-car:nth-child(3) {
   color: #fca5a5;
-  animation-delay: -4.5s;
+  animation-delay: -.9s;
 }
 
 .garage-car:nth-child(4) {
   color: #fed7aa;
-  animation-delay: -9s;
+  animation-delay: -1.8s;
 }
 
 .garage-car svg {
@@ -158,14 +159,9 @@ body {
   background: linear-gradient(90deg, transparent, currentColor);
 }
 
-.garage-hero[data-paused='true'] .garage-hero-photo,
-.garage-hero[data-paused='true'] .garage-car {
-  animation-play-state: paused;
-}
-
 @keyframes garage-background {
   from { transform: scale(1.03); }
-  to { transform: scale(1.14) translate(-2%, 1%); }
+  to { transform: scale(1.09) translate(-1%, 1%); }
 }
 
 @keyframes garage-title-in {
@@ -178,10 +174,368 @@ body {
   to { transform: translateX(calc(100vw + 8rem)); }
 }
 
+@media (max-width: 39.99rem) {
+  .garage-hero-photo { background-position: 59% center; }
+  .garage-hero-shade {
+    background: linear-gradient(0deg, #0a0a0a, transparent 28%),
+      linear-gradient(90deg, rgb(8 7 8 / 76%), rgb(13 6 8 / 36%) 70%, rgb(27 9 12 / 12%));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .garage-hero-photo,
   .garage-title span { animation: none; }
-  .garage-car,
-  .garage-motion-button { display: none; }
+  .garage-car { display: none; }
+}
+
+:root {
+  --garage-ease-out: cubic-bezier(.22, .61, .36, 1);
+  --garage-ease-slide: cubic-bezier(.22, 1, .36, 1);
+}
+
+.garage-hero-copy,
+.garage-hero-actions {
+  animation: garage-rise .58s var(--garage-ease-out) both;
+}
+
+.garage-hero-copy { animation-delay: .5s; }
+.garage-hero-actions { animation-delay: .61s; }
+
+.garage-title .garage-title-accent {
+  background-image: linear-gradient(105deg, #fa4747 40%, #ffb3a7 50%, #fa4747 60%);
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  animation: garage-title-in .82s .30s var(--garage-ease-slide) both,
+    garage-title-reflection 1.15s .95s ease-out both;
+}
+
+@keyframes garage-title-reflection {
+  to { background-position: 0 0; }
+}
+
+@keyframes garage-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.garage-action-primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.garage-action-primary::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 25%, rgb(255 255 255 / 20%) 49%, transparent 74%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+.garage-action-primary:focus-visible::after,
+.garage-action-primary:hover::after {
+  animation: garage-button-reflection .65s var(--garage-ease-out);
+}
+
+@keyframes garage-button-reflection {
+  to { transform: translateX(110%); }
+}
+
+.garage-page-enter {
+  animation: garage-page-enter .24s var(--garage-ease-out) both;
+}
+
+@keyframes garage-page-enter {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+.garage-nav-link {
+  color: #d1d5db;
+  transition: color .2s, background-color .2s;
+}
+
+.garage-nav-link:hover { color: white; background: rgb(255 255 255 / 5%); }
+.garage-nav-link[aria-current='page'] { color: #f87171; }
+
+.garage-nav-indicator {
+  position: absolute;
+  height: 2px;
+  border-radius: 999px;
+  inset: auto 1rem 0;
+  background: #f87171;
+  box-shadow: 0 0 12px rgb(248 113 113 / 45%);
+}
+
+.garage-mobile-menu {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .28s var(--garage-ease-slide), opacity .2s;
+}
+
+.garage-mobile-menu[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+@media (min-width: 48rem) { .garage-mobile-menu { display: none; } }
+
+.garage-cart-count { animation: garage-badge-in .30s var(--garage-ease-slide); }
+@keyframes garage-badge-in {
+  0% { scale: .75; }
+  55% { scale: 1.2; }
+  100% { scale: 1; }
+}
+
+.garage-cart-backdrop {
+  background: rgb(0 0 0 / 65%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .29s var(--garage-ease-slide);
+}
+
+.garage-cart-backdrop[data-open='true'] { pointer-events: auto; opacity: 1; }
+.garage-cart-drawer { transition-duration: .38s; transition-timing-function: var(--garage-ease-slide); }
+
+.garage-featured {
+  background: radial-gradient(ellipse at 18% 0%, rgb(127 29 29 / 14%), transparent 42%), #0e0e0e;
+}
+
+.garage-carousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, calc((100% - .75rem) / 2));
+  gap: .75rem;
+  overflow-x: auto;
+  padding-block: .25rem .8rem;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-color: #6c3535 #211919;
+  scrollbar-width: thin;
+}
+
+.garage-carousel > li { min-width: 0; scroll-snap-align: start; }
+
+@media (min-width: 40rem) {
+  .garage-carousel { grid-auto-columns: calc((100% - 1rem) / 2); gap: 1rem; }
+}
+@media (min-width: 64rem) {
+  .garage-carousel { grid-auto-columns: calc((100% - 3rem) / 4); }
+}
+
+.garage-carousel-control {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #5c3333;
+  border-radius: 50%;
+  background: #24191a;
+  color: #fff;
+  transition: border-color .2s, background-color .2s;
+}
+
+.garage-carousel-control:hover:not(:disabled) { background: #4a2222; border-color: #f87171; }
+.garage-carousel-control:disabled { opacity: .42; }
+.garage-carousel-control:focus-visible { outline: 2px solid #f87171; outline-offset: 3px; }
+
+.garage-product-card {
+  transition: translate .27s var(--garage-ease-slide), border-color .27s, box-shadow .27s;
+}
+
+.garage-product-photo { transition: scale .48s var(--garage-ease-out); }
+.garage-product-card:focus-within { border-color: #b65353; }
+@media (hover: hover) {
+  .garage-product-card:hover { translate: 0 -3px; border-color: #b65353; box-shadow: 0 12px 32px rgb(101 25 25 / 18%); }
+  .garage-product-card:hover .garage-product-photo { scale: 1.065; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .garage-hero-copy,
+  .garage-hero-actions,
+  .garage-title .garage-title-accent,
+  .garage-action-primary::after,
+  .garage-page-enter,
+  .garage-cart-count { animation: none; }
+
+  .garage-title .garage-title-accent { background-image: none; color: #fa4747; }
+
+  .garage-nav-link,
+  .garage-mobile-menu,
+  .garage-cart-backdrop,
+  .garage-cart-drawer,
+  .garage-carousel-control,
+  .garage-product-card,
+  .garage-product-photo,
+  .garage-action { transition: none; }
+
+  .garage-carousel { scroll-behavior: auto; }
+  .garage-product-card:hover { translate: none; }
+  .garage-product-card:hover .garage-product-photo { scale: none; }
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.catalog-product-media {
+  aspect-ratio: 4 / 3;
+  padding: clamp(.35rem, 1vw, .8rem);
+  background: radial-gradient(ellipse at 50% 40%, #272425, #171516 72%);
+}
+
+@media (min-width: 40rem) {
+  .catalog-grid { gap: 1.25rem; }
+}
+
+@media (min-width: 64rem) {
+  .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.garage-category-card {
+  position: relative;
+  display: flex;
+  align-items: end;
+  aspect-ratio: 4 / 3;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #443536;
+  border-radius: clamp(1.1rem, 2vw, 1.65rem);
+  background: #201819;
+  transition: border-color .25s;
+}
+
+.garage-category-card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(8, 6, 7, .98) 0%, rgba(17, 9, 10, .73) 28%, transparent 68%);
+}
+
+.garage-category-photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale .45s var(--garage-ease-out);
+}
+
+.garage-category-caption {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: .35rem;
+  width: 100%;
+  padding: clamp(.55rem, 1.6vw, 1rem);
+}
+
+.garage-category-arrow { transition: translate .25s var(--garage-ease-out); }
+.garage-category-card:focus-visible { outline: 2px solid #f87171; outline-offset: 3px; }
+@media (hover: hover) {
+  .garage-category-card:hover { border-color: #b65353; }
+  .garage-category-card:hover .garage-category-photo { scale: 1.065; }
+  .garage-category-card:hover .garage-category-arrow { translate: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garage-category-card, .garage-category-photo, .garage-category-arrow { transition: none; }
+  .garage-category-card:hover .garage-category-photo { scale: none; }
+  .garage-category-card:hover .garage-category-arrow { translate: none; }
+}
+
+.garage-catalog-filters summary { list-style: none; }
+.garage-catalog-filters summary::-webkit-details-marker { display: none; }
+.garage-catalog-filters summary:focus-visible { outline: 2px solid #f87171; outline-offset: 2px; }
+.garage-filters-chevron { transition: rotate .2s var(--garage-ease-out); }
+.garage-catalog-filters[open] .garage-filters-chevron { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) {
+  .garage-filters-chevron { transition: none; }
+}
+
+.catalog-picker { position: relative; min-width: 0; }
+
+.catalog-picker-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .55rem .82rem;
+  border: 1px solid #553b40;
+  border-radius: 999px;
+  background: #191416;
+  color: #f7eeee;
+  font-size: .875rem;
+  cursor: pointer;
+  transition: border-color .18s, background-color .18s;
+}
+
+.catalog-picker-trigger:hover,
+.catalog-picker-trigger[aria-expanded='true'] {
+  border-color: #a84d55;
+  background: #302023;
+}
+
+.catalog-picker-trigger svg { color: #e69da2; transition: rotate .2s var(--garage-ease-out); }
+.catalog-picker-trigger[aria-expanded='true'] svg { rotate: 180deg; }
+
+.catalog-picker-panel {
+  position: absolute;
+  top: calc(100% + .4rem);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: .15rem;
+  width: max(100%, 12.75rem);
+  max-height: min(20rem, 50dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .38rem;
+  border: 1px solid #654047;
+  border-radius: 1.2rem;
+  background: #23191c;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+  animation: catalog-picker-in .16s var(--garage-ease-out) both;
+}
+
+.catalog-picker[data-align='end'] .catalog-picker-panel { right: 0; left: auto; }
+
+.catalog-picker-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  width: 100%;
+  min-height: 2.55rem;
+  padding: .35rem .65rem;
+  border-radius: .85rem;
+  color: #f2e5e7;
+  text-align: left;
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+.catalog-picker-option[aria-pressed='true'] { background: #48272e; color: #ffdee1; }
+.catalog-picker-option:hover { background: #50343b; }
+.catalog-picker-option:focus-visible,
+.catalog-picker-trigger:focus-visible { outline: 2px solid #f87171; outline-offset: -2px; }
+.catalog-picker-option svg { color: #ff9aa1; }
+
+@keyframes catalog-picker-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-picker-panel { animation: none; }
+  .catalog-picker-trigger,
+  .catalog-picker-trigger svg { transition: none; }
 }

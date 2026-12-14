@@ -31,12 +31,10 @@ export default function CartDrawer({ open, onClose, items, total, whatsappNumber
 
   return (
     <>
-      {open && (
-        <div className="fixed inset-0 bg-black/50 z-50" onClick={onClose} />
-      )}
+      <div className="garage-cart-backdrop fixed inset-0 z-50" data-open={open} onClick={onClose} aria-hidden="true" />
       <div
         inert={!open}
-        className={`fixed top-0 right-0 h-dvh w-full max-w-md bg-[#141414] border-l border-[#2d2d2d] z-50 transform transition-transform duration-300 ${
+        className={`fixed top-0 right-0 h-dvh w-full max-w-md bg-[#141414] border-l border-[#2d2d2d] z-50 transform garage-cart-drawer transition-transform ${
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
       >

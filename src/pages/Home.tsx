@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { ArrowRight, MessageCircle, Wrench, Shield, Clock, Star, Car, Pause, Play } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight, MessageCircle, Shield, Clock, Star, Car } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { buildWhatsAppUrl } from '../lib/format'
 import type { Product } from '../types'
-import ProductCard from '../components/ProductCard'
+import FeaturedCarousel from '../components/FeaturedCarousel'
 
 interface HomeProps {
   whatsappNumber: string
@@ -15,7 +15,7 @@ interface HomeProps {
 
 export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps) {
   const [featured, setFeatured] = useState<Product[]>([])
-  const [paused, setPaused] = useState(false)
+  const reduceMotion = useReducedMotion()
   const title = config.hero_title?.trim() || 'MOTORX GARAGE'
   const garageSuffix = /^(.+?)\s+(garage)$/i.exec(title)
 
@@ -33,7 +33,7 @@ export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps)
 
   return (
     <div>
-      <section className="garage-hero relative flex items-center overflow-hidden" data-paused={paused}>
+      <section className="garage-hero relative flex items-center overflow-hidden">
         <div className="garage-hero-photo" aria-hidden="true" />
         <div className="garage-hero-shade" aria-hidden="true" />
         <div className="garage-traffic" aria-hidden="true">
@@ -44,23 +44,8 @@ export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps)
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="max-w-2xl"
-          >
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-red-500/10 border border-red-500/20 rounded-full mb-6"
-            >
-              <Wrench className="w-4 h-4 text-red-500" />
-              <span className="text-red-400 text-sm font-medium">Taller Mecánico & Repuestos</span>
-            </motion.div>
-
-            <h1 className="garage-title text-5xl sm:text-6xl lg:text-7xl font-black mb-4">
+          <div className="max-w-2xl">
+            <h1 className="garage-title text-5xl sm:text-7xl lg:text-[clamp(5rem,8vw,8rem)] font-black mb-5">
               {garageSuffix ? (
                 <>
                   <span className="text-white">{garageSuffix[1]}</span>
@@ -69,14 +54,14 @@ export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps)
               ) : <span className="text-white">{title}</span>}
             </h1>
 
-            <p className="text-gray-300 text-lg sm:text-xl mb-8 leading-relaxed max-w-lg">
+            <p className="garage-hero-copy text-gray-300 text-lg sm:text-xl mb-8 leading-relaxed max-w-lg">
               {config.hero_description || 'Repuestos automotrices de calidad, servicio técnico profesional y atención personalizada para tu vehículo.'}
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="garage-hero-actions grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-2.5 sm:flex sm:gap-4">
               <Link
                 to="/productos"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-red-500/25"
+                className="garage-action garage-action-primary inline-flex items-center justify-center gap-2 px-3 py-3.5 text-sm sm:px-8 sm:py-4 sm:text-base bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-red-500/25"
               >
                 Explorar Productos
                 <ArrowRight className="w-5 h-5" />
@@ -85,28 +70,19 @@ export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps)
                 href={buildWhatsAppUrl(whatsappNumber, '¡Hola! Me gustaría consultar sobre los repuestos disponibles.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 px-3 py-3.5 text-sm sm:px-8 sm:py-4 sm:text-base bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
               >
                 <MessageCircle className="w-5 h-5" />
                 WhatsApp
               </a>
             </div>
-          </motion.div>
+          </div>
         </div>
-        <button
-          type="button"
-          className="garage-motion-button absolute right-4 sm:right-8 bottom-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/65 px-3 py-2 text-sm text-white hover:bg-black"
-          onClick={() => setPaused(value => !value)}
-        >
-          {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-          {paused ? 'Reanudar fondo' : 'Pausar fondo'}
-        </button>
       </section>
 
-      {/* Features */}
-      <section className="py-20 bg-[#0a0a0a]">
+      <section className="py-8 sm:py-16 bg-[#0a0a0a]" aria-label="Servicios de MOTORX GARAGE">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             {[
               { icon: Shield, title: 'Calidad Garantizada', desc: 'Repuestos originales y de las mejores marcas del mercado.' },
               { icon: Clock, title: 'Atención Rápida', desc: 'Respuesta inmediata por WhatsApp y servicio ágil en taller.' },
@@ -114,11 +90,11 @@ export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps)
             ].map((feat, i) => (
               <motion.div
                 key={feat.title}
-                initial={{ opacity: 0, y: 20 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.15 }}
-                className="flex items-start gap-4 p-6 bg-[#1e1e1e] rounded-xl border border-[#2d2d2d] hover:border-red-500/20 transition-all duration-300"
+                transition={{ duration: reduceMotion ? 0 : 0.48, delay: reduceMotion ? 0 : i * 0.09, ease: [0.22, 0.61, 0.36, 1] }}
+                className="flex flex-col items-start gap-2.5 p-3.5 sm:gap-4 sm:p-6 bg-[#1e1e1e] rounded-xl border border-[#2d2d2d] hover:border-red-500/20 transition-all duration-300"
               >
                 <div className="p-3 bg-red-500/10 rounded-lg shrink-0">
                   <feat.icon className="w-6 h-6 text-red-500" />
@@ -135,32 +111,24 @@ export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps)
 
       {/* Featured Products */}
       {featured.length > 0 && (
-        <section className="py-20 bg-[#0e0e0e]">
+        <section className="garage-featured py-14 sm:py-20" aria-labelledby="productos-destacados">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-center mb-12"
+              transition={{ duration: reduceMotion ? 0 : 0.5 }}
+              className="mb-5"
             >
-              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">
-                Productos <span className="text-red-500">Destacados</span>
+              <h2 id="productos-destacados" className="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-3">
+                Productos <span className="text-red-400">destacados</span>
               </h2>
-              <p className="text-gray-400 max-w-md mx-auto">
+              <p className="text-gray-400 max-w-md">
                 Descubre nuestros repuestos más populares y de mayor calidad
               </p>
             </motion.div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {featured.map(product => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  whatsappNumber={whatsappNumber}
-                  onAddToCart={onAddToCart}
-                />
-              ))}
-            </div>
+            <FeaturedCarousel products={featured} whatsappNumber={whatsappNumber} onAddToCart={onAddToCart} />
 
             <div className="text-center mt-10">
               <Link

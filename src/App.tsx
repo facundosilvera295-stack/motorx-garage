@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
-import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import CartDrawer from './components/CartDrawer'
@@ -23,6 +23,14 @@ import type { Product } from './types'
 
 function AppContent() {
   const location = useLocation()
+  const navigationType = useNavigationType()
+  const previousPath = useRef(location.pathname)
+  useEffect(() => {
+    if (previousPath.current === location.pathname) return
+    previousPath.current = location.pathname
+    if (navigationType !== 'POP' && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [location.pathname, location.hash, navigationType])
+
   const isAdmin = location.pathname.startsWith('/admin')
   const { items, addItem, removeItem, updateQuantity, clearCart, completeOrder, total, count } = useCart()
   const { config } = useSiteConfig()
@@ -64,14 +72,16 @@ function AppContent() {
         onUpdateQuantity={updateQuantity}
         onClear={clearCart}
       />
-      <Routes>
-        <Route path="/" element={<Home whatsappNumber={whatsappNumber} config={config} onAddToCart={handleAddToCart} />} />
-        <Route path="/productos" element={<Products whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
-        <Route path="/categorias" element={<Categories />} />
-        <Route path="/ofertas" element={<Offers whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
-        <Route path="/finalizar-compra" element={<Checkout items={items} total={total} onOrderPlaced={completeOrder} />} />
-        <Route path="/contacto" element={<Contact config={config} />} />
-      </Routes>
+      <div key={location.pathname} className="garage-page-enter">
+        <Routes>
+          <Route path="/" element={<Home whatsappNumber={whatsappNumber} config={config} onAddToCart={handleAddToCart} />} />
+          <Route path="/productos" element={<Products whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
+          <Route path="/categorias" element={<Categories />} />
+          <Route path="/ofertas" element={<Offers whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
+          <Route path="/finalizar-compra" element={<Checkout items={items} total={total} onOrderPlaced={completeOrder} />} />
+          <Route path="/contacto" element={<Contact config={config} />} />
+        </Routes>
+      </div>
       <Footer />
     </>
   )
