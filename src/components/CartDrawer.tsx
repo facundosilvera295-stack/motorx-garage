@@ -1,4 +1,5 @@
 import { X, Minus, Plus, Trash2, MessageCircle, ShoppingCart } from 'lucide-react'
+import SpeedLabel from './SpeedLabel'
 import { Link, useLocation } from 'react-router-dom'
 import type { CartItem } from '../types'
 import CatalogImage from './CatalogImage'
@@ -105,26 +106,26 @@ export default function CartDrawer({ open, onClose, items, total, whatsappNumber
                 <Link
                   to="/finalizar-compra"
                   onClick={onClose}
-                  className="flex items-center justify-center gap-2 w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
+                  className="garage-speed-button flex items-center justify-center gap-2 w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
                 >
-                  Finalizar compra
+                  <SpeedLabel>Finalizar compra</SpeedLabel>
                 </Link>
                 <a
                   href={buildWhatsAppUrl(whatsappNumber, buildOrderMessage())}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
+                  className="garage-speed-button flex items-center justify-center gap-2 w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
                 >
                   <MessageCircle className="w-5 h-5" />
-                  Consultar por WhatsApp
+                  <SpeedLabel>Consultar por WhatsApp</SpeedLabel>
                 </a>
                 <Link
                   to={catalogDestination}
                   onClick={onClose}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 border border-[#3d3d3d] hover:border-red-500/40 hover:bg-red-500/10 text-white text-sm font-semibold rounded-lg transition-colors"
+                  className="garage-speed-button flex items-center justify-center gap-2 w-full py-2.5 border border-[#3d3d3d] hover:border-red-500/40 hover:bg-red-500/10 text-white text-sm font-semibold rounded-lg transition-colors"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
-                  Seguir agregando
+                  <SpeedLabel>Seguir agregando</SpeedLabel>
                 </Link>
                 <button
                   onClick={onClear}

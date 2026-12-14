@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Tag } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { activeOffersQuery } from '../lib/activeOffers'
 import type { Product } from '../types'
 import ProductCard from '../components/ProductCard'
 
@@ -15,12 +15,7 @@ export default function Offers({ whatsappNumber, onAddToCart }: OffersProps) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    supabase
-      .from('products')
-      .select('*, category:categories(*)')
-      .eq('is_offer', true)
-      .eq('is_available', true)
-      .order('created_at', { ascending: false })
+    activeOffersQuery()
       .then(({ data }) => {
         if (data) setOffers(data as Product[])
         setLoading(false)

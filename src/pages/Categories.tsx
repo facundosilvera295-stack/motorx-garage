@@ -39,7 +39,7 @@ export default function Categories() {
 
   return (
     <div className="pt-24 pb-16 min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="mb-6 sm:mb-9">
           <h1 className="text-3xl sm:text-5xl tracking-tight font-bold text-white mb-2">
             Todas las <span className="text-red-400">categorías</span>
@@ -48,20 +48,20 @@ export default function Categories() {
         </div>
 
         {loading ? (
-          <div className="catalog-grid">
+          <div className="garage-category-grid">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="garage-category-card bg-[#1e1e1e] animate-pulse" />
             ))}
           </div>
         ) : (
-          <div className="catalog-grid">
+          <div className="garage-category-grid">
             {categories.map((cat, i) => (
               <motion.div
                 key={cat.id}
                 initial={reduceMotion ? false : { opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : (i % 4) * 0.05 }}
+                transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : (i % 2) * 0.06 }}
               >
                 <Link
                   to={`/productos?category=${cat.id}`}
@@ -73,12 +73,12 @@ export default function Categories() {
                     alt=""
                     className="garage-category-photo"
                   />
+                  <span className="garage-category-arrow" aria-hidden="true">
+                    <ChevronRight className="size-4 sm:size-5" />
+                  </span>
                   <div className="garage-category-caption">
-                    <div className="min-w-0">
-                      <p className="text-xs text-gray-300">{cat.product_count} {cat.product_count === 1 ? 'producto' : 'productos'}</p>
-                      <h2 className="text-sm sm:text-lg font-bold text-white leading-snug">{cat.name}</h2>
-                    </div>
-                    <ChevronRight className="garage-category-arrow size-5 shrink-0 text-red-300" aria-hidden="true" />
+                    <p className="garage-category-count">{cat.product_count} {cat.product_count === 1 ? 'producto' : 'productos'}</p>
+                    <h2 className="garage-category-title">{cat.name}</h2>
                   </div>
                 </Link>
               </motion.div>

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { MotionConfig } from 'framer-motion'
+import { MotionConfig, useReducedMotion } from 'framer-motion'
 import { BrowserRouter, Navigate, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import CartDrawer from './components/CartDrawer'
+import GarageDoor from './components/GarageDoor'
 import Home from './pages/Home'
 import Products from './pages/Products'
 import Categories from './pages/Categories'
@@ -35,6 +36,8 @@ function AppContent() {
   const { items, addItem, removeItem, updateQuantity, clearCart, completeOrder, total, count } = useCart()
   const { config } = useSiteConfig()
   const [cartOpen, setCartOpen] = useState(false)
+  const [garageOpening, setGarageOpening] = useState(false)
+  const reduceMotion = useReducedMotion()
 
   const whatsappNumber = config.whatsapp_number || '+595000000000'
 
@@ -72,9 +75,15 @@ function AppContent() {
         onUpdateQuantity={updateQuantity}
         onClear={clearCart}
       />
+      <div className="garage-hardware garage-hardware-down" aria-hidden="true">
+        <i /><i /><i />
+      </div>
+      <div className="garage-hardware garage-hardware-up" aria-hidden="true">
+        <i /><i /><i />
+      </div>
       <div key={location.pathname} className="garage-page-enter">
         <Routes>
-          <Route path="/" element={<Home whatsappNumber={whatsappNumber} config={config} onAddToCart={handleAddToCart} />} />
+          <Route path="/" element={<Home whatsappNumber={whatsappNumber} config={config} onAddToCart={handleAddToCart} onOpenGarage={() => { if (!reduceMotion) setGarageOpening(true) }} />} />
           <Route path="/productos" element={<Products whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
           <Route path="/categorias" element={<Categories />} />
           <Route path="/ofertas" element={<Offers whatsappNumber={whatsappNumber} onAddToCart={handleAddToCart} />} />
@@ -83,6 +92,7 @@ function AppContent() {
         </Routes>
       </div>
       <Footer />
+      {garageOpening && <GarageDoor onOpened={() => setGarageOpening(false)} />}
     </>
   )
 }

@@ -101,7 +101,6 @@ body {
   position: absolute;
   inset: auto 0 0;
   height: 6.5rem;
-  overflow: hidden;
   pointer-events: none;
 }
 
@@ -129,17 +128,18 @@ body {
   color: #f87171;
   opacity: .78;
   filter: drop-shadow(0 0 7px currentColor);
-  animation: garage-car-pass 4.7s linear both;
+  transform: translateX(-12rem);
+  animation: garage-car-pass 2s linear 2 forwards;
 }
 
 .garage-car:nth-child(3) {
   color: #fca5a5;
-  animation-delay: -.9s;
+  animation-delay: .14s;
 }
 
 .garage-car:nth-child(4) {
   color: #fed7aa;
-  animation-delay: -1.8s;
+  animation-delay: .28s;
 }
 
 .garage-car svg {
@@ -170,7 +170,7 @@ body {
 }
 
 @keyframes garage-car-pass {
-  from { transform: translateX(-12rem); }
+  from { transform: translateX(-3rem); }
   to { transform: translateX(calc(100vw + 8rem)); }
 }
 
@@ -300,48 +300,6 @@ body {
 .garage-cart-backdrop[data-open='true'] { pointer-events: auto; opacity: 1; }
 .garage-cart-drawer { transition-duration: .38s; transition-timing-function: var(--garage-ease-slide); }
 
-.garage-featured {
-  background: radial-gradient(ellipse at 18% 0%, rgb(127 29 29 / 14%), transparent 42%), #0e0e0e;
-}
-
-.garage-carousel {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, calc((100% - .75rem) / 2));
-  gap: .75rem;
-  overflow-x: auto;
-  padding-block: .25rem .8rem;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-color: #6c3535 #211919;
-  scrollbar-width: thin;
-}
-
-.garage-carousel > li { min-width: 0; scroll-snap-align: start; }
-
-@media (min-width: 40rem) {
-  .garage-carousel { grid-auto-columns: calc((100% - 1rem) / 2); gap: 1rem; }
-}
-@media (min-width: 64rem) {
-  .garage-carousel { grid-auto-columns: calc((100% - 3rem) / 4); }
-}
-
-.garage-carousel-control {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid #5c3333;
-  border-radius: 50%;
-  background: #24191a;
-  color: #fff;
-  transition: border-color .2s, background-color .2s;
-}
-
-.garage-carousel-control:hover:not(:disabled) { background: #4a2222; border-color: #f87171; }
-.garage-carousel-control:disabled { opacity: .42; }
-.garage-carousel-control:focus-visible { outline: 2px solid #f87171; outline-offset: 3px; }
-
 .garage-product-card {
   transition: translate .27s var(--garage-ease-slide), border-color .27s, box-shadow .27s;
 }
@@ -367,12 +325,10 @@ body {
   .garage-mobile-menu,
   .garage-cart-backdrop,
   .garage-cart-drawer,
-  .garage-carousel-control,
   .garage-product-card,
   .garage-product-photo,
   .garage-action { transition: none; }
 
-  .garage-carousel { scroll-behavior: auto; }
   .garage-product-card:hover { translate: none; }
   .garage-product-card:hover .garage-product-photo { scale: none; }
 }
@@ -397,11 +353,17 @@ body {
   .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+.garage-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.7rem, 2vw, 1.5rem);
+}
+
 .garage-category-card {
   position: relative;
   display: flex;
   align-items: end;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   isolation: isolate;
   overflow: hidden;
   border: 1px solid #443536;
@@ -415,7 +377,7 @@ body {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(0deg, rgba(8, 6, 7, .98) 0%, rgba(17, 9, 10, .73) 28%, transparent 68%);
+  background: linear-gradient(0deg, rgb(8 6 7 / 96%) 0%, rgb(17 9 10 / 67%) 30%, transparent 72%);
 }
 
 .garage-category-photo {
@@ -429,15 +391,49 @@ body {
 }
 
 .garage-category-caption {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: .35rem;
   width: 100%;
-  padding: clamp(.55rem, 1.6vw, 1rem);
+  padding: clamp(.75rem, 2vw, 1.55rem);
 }
 
-.garage-category-arrow { transition: translate .25s var(--garage-ease-out); }
+.garage-category-count {
+  display: inline-block;
+  margin-bottom: .4rem;
+  border: 1px solid rgb(255 200 208 / 28%);
+  border-radius: 999px;
+  padding: .16rem .5rem;
+  background: rgb(29 16 20 / 86%);
+  color: #ffdbdf;
+  font-size: clamp(.69rem, 1.1vw, .85rem);
+  line-height: 1.25;
+}
+
+.garage-category-title {
+  color: #fff5f4;
+  font-size: clamp(1.06rem, 2.55vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+}
+
+.garage-category-arrow {
+  position: absolute;
+  top: clamp(.55rem, 1.6vw, 1rem);
+  right: clamp(.55rem, 1.6vw, 1rem);
+  display: grid;
+  place-items: center;
+  width: clamp(1.9rem, 4vw, 2.7rem);
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 220 225 / 34%);
+  border-radius: 50%;
+  background: rgb(20 12 16 / 74%);
+  color: #ffe6e8;
+  transition: translate .25s var(--garage-ease-out);
+}
+
+@media (min-width: 40rem) {
+  .garage-category-card { aspect-ratio: 16 / 10; }
+}
 .garage-category-card:focus-visible { outline: 2px solid #f87171; outline-offset: 3px; }
 @media (hover: hover) {
   .garage-category-card:hover { border-color: #b65353; }
@@ -539,3 +535,208 @@ body {
   .catalog-picker-trigger,
   .catalog-picker-trigger svg { transition: none; }
 }
+
+.garage-home-offers {
+  background: radial-gradient(ellipse at 20% 0%, rgb(135 28 40 / 19%), transparent 70%), #120d0f;
+  border-block: 1px solid #3c242a;
+}
+
+.garage-hardware {
+  position: fixed;
+  z-index: 15;
+  inset-block: 4rem .6rem;
+  width: 11px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+  .garage-hardware { width: clamp(22px, calc((100% - 76rem) / 2), 56px); }
+}
+
+.garage-hardware-down { left: 0; }
+.garage-hardware-up { right: 0; }
+
+.garage-hardware i {
+  position: absolute;
+  top: 0;
+  left: 52%;
+  width: clamp(.45rem, 1.55vw, 1.4rem);
+  height: clamp(.95rem, 2.8vw, 2.6rem);
+  filter: drop-shadow(0 0 .28rem rgb(255 121 139 / 65%));
+  opacity: .94;
+  animation: garage-hardware-pass 5.8s linear -.65s infinite;
+}
+
+.garage-hardware i:nth-child(2) { left: 34%; scale: .76; animation-delay: -2.55s; }
+.garage-hardware i:nth-child(3) { left: 66%; scale: .63; animation-delay: -4.45s; }
+.garage-hardware-up i { animation-direction: reverse; animation-delay: -1.2s; }
+.garage-hardware-up i:nth-child(2) { animation-delay: -3.1s; }
+.garage-hardware-up i:nth-child(3) { animation-delay: -5s; }
+
+.garage-hardware i::before,
+.garage-hardware i::after {
+  content: '';
+  position: absolute;
+  display: block;
+}
+
+.garage-hardware i::before {
+  inset: 0 0 auto;
+  height: 24%;
+  clip-path: polygon(20% 0, 80% 0, 100% 25%, 100% 75%, 80% 100%, 20% 100%, 0 75%, 0 25%);
+  background: linear-gradient(135deg, #fff3ed, #ff9b9f 50%, #672d3a 85%);
+}
+
+.garage-hardware i::after {
+  inset: 23% 23% 0;
+  border-radius: 0 0 40% 40%;
+  background: repeating-linear-gradient(165deg, #f7c6c1 0 15%, #5f3541 16% 24%);
+}
+
+@keyframes garage-hardware-pass {
+  from { transform: translate(-50%, -3rem) rotate(-40deg); }
+  to { transform: translate(-50%, calc(100dvh - 1.5rem)) rotate(215deg); }
+}
+
+.garage-moto {
+  position: absolute;
+  bottom: 13%;
+  left: 0;
+  width: clamp(4.8rem, 9vw, 8.2rem);
+  aspect-ratio: 1;
+  background: url('/images/motorx-moto.webp') center / contain no-repeat;
+  opacity: .97;
+  filter: drop-shadow(0 0 5px rgb(248 113 113 / 36%));
+  transform: translateX(-12rem);
+  animation: garage-moto-pass 1.85s linear 5.4s forwards;
+}
+
+.garage-moto-later {
+  bottom: 9%;
+  scale: .84;
+  animation-delay: 5.85s;
+}
+
+@keyframes garage-moto-pass {
+  from { transform: translateX(-3.8rem); }
+  to { transform: translateX(calc(100vw + 8rem)); }
+}
+
+.garage-door-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.garage-door-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-bottom: .45rem solid #78313e;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgb(132 48 59 / 28%), transparent 65%),
+    repeating-linear-gradient(180deg, #28262b 0 1px, #1c1a1f 2px, #101014 29px, #09090a 30px, #262329 33px);
+  box-shadow: 0 24px 60px #000;
+  animation: garage-door-open .92s cubic-bezier(.52, 0, .25, 1) both;
+}
+
+.garage-door-panel img { filter: drop-shadow(0 0 1.2rem rgb(218 69 84 / 40%)); }
+
+.garage-door-handle {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  width: 3.8rem;
+  height: .62rem;
+  border: 1px solid #b59ca1;
+  border-radius: .18rem;
+  background: #453b43;
+  transform: translateX(-50%);
+}
+
+@keyframes garage-door-open {
+  0%, 14% { transform: translateY(0); }
+  100% { transform: translateY(-115%); }
+}
+
+.garage-speed-label { position: relative; min-width: 0; }
+
+.catalog-picker-trigger .garage-speed-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.garage-speed-track {
+  position: absolute;
+  inset: auto -.15rem -.53rem;
+  overflow: hidden;
+  height: .68rem;
+  pointer-events: none;
+}
+
+.garage-speed-car {
+  position: absolute;
+  top: 0;
+  left: -1.55rem;
+  width: .93rem;
+  height: .65rem;
+  opacity: 0;
+  color: #fff2de;
+  filter: drop-shadow(0 0 2px #ffc6a1);
+}
+
+.garage-speed-car svg { display: block; width: 100%; height: 100%; stroke-width: 2.2; }
+
+.garage-speed-car::before {
+  content: '';
+  position: absolute;
+  right: 78%;
+  bottom: .04rem;
+  width: .85rem;
+  height: .39rem;
+  background:
+    radial-gradient(circle at 78% 64%, #ffe6c8 0 12%, transparent 22%),
+    radial-gradient(circle at 50% 73%, #f9ca9f 0 10%, transparent 20%),
+    radial-gradient(circle at 23% 45%, #eec39b 0 8%, transparent 17%),
+    radial-gradient(circle at 61% 19%, #ffebd2 0 8%, transparent 17%);
+}
+
+.garage-speed-button:not(:disabled):focus-visible .garage-speed-car {
+  animation: garage-speed-pass .72s linear both;
+}
+
+@media (hover: hover) {
+  .garage-speed-button:not(:disabled):hover .garage-speed-car {
+    animation: garage-speed-pass .72s linear both;
+  }
+}
+
+@keyframes garage-speed-pass {
+  0% { left: -1.55rem; opacity: 0; }
+  16%, 82% { opacity: 1; }
+  100% { left: calc(100% + .12rem); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garage-hardware, .garage-moto, .garage-speed-track { display: none; }
+  .garage-door-panel { animation-duration: .01ms; }
+}
+
+.garage-footer-navigation {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid #463539;
+  border-radius: 1rem;
+  background:
+    linear-gradient(90deg, #100b0e 0%, rgb(16 11 14 / 95%) 25%, rgb(16 11 14 / 62%) 43%, transparent 72%),
+    linear-gradient(0deg, rgb(16 11 14 / 24%), transparent 54%),
+    #100b0e url('/images/motorx-camioneta-lluvia.webp') no-repeat 64% center / auto 100%;
+}
+
+.garage-footer-navigation :is(h4, a) { text-shadow: 0 1px 4px #090608; }
+.garage-footer-navigation a:focus-visible { outline: 2px solid #fca5a5; outline-offset: 3px; }

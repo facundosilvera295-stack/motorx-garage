@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import SpeedLabel from '../components/SpeedLabel'
 import { MessageCircle, Phone, MapPin, Clock, Mail } from 'lucide-react'
 import { buildWhatsAppUrl } from '../lib/format'
 import AppointmentForm from '../components/AppointmentForm'
@@ -49,10 +50,10 @@ export default function Contact({ config }: ContactProps) {
             href={buildWhatsAppUrl(whatsapp, '¡Hola! Me gustaría consultar sobre repuestos disponibles.')}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold text-lg rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-green-600/25"
+            className="garage-speed-button inline-flex items-center gap-3 px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold text-lg rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-green-600/25"
           >
             <MessageCircle className="w-6 h-6" />
-            Abrir WhatsApp
+            <SpeedLabel>Abrir WhatsApp</SpeedLabel>
           </a>
         </motion.div>
 

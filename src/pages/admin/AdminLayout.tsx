@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, Link, Navigate, useNavigate, useLocation } from 'react-router-dom'
-import { Package, Tags, Tag, Settings, ShoppingBag, LogOut, Wrench, Menu, X } from 'lucide-react'
+import { Package, Tags, Tag, Settings, ShoppingBag, LogOut, Menu, X } from 'lucide-react'
+import GarageLogo from '../../components/GarageLogo'
 import { supabase } from '../../lib/supabase'
 import { isMotorxAdmin } from '../../lib/admin'
 
@@ -73,7 +74,7 @@ export default function AdminLayout() {
       <aside className={`fixed lg:sticky lg:top-0 lg:self-start lg:h-screen inset-y-0 left-0 w-64 shrink-0 bg-[#141414] border-r border-[#2d2d2d] z-40 transform transition-transform lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between h-16 px-4 border-b border-[#2d2d2d]">
           <Link to="/" className="flex items-center gap-2">
-            <Wrench className="w-5 h-5 text-red-500" />
+            <GarageLogo className="size-8 shrink-0 object-contain" />
             <span className="text-sm font-bold">
               <span className="text-white">MOTOR</span>
               <span className="text-red-500">X</span>

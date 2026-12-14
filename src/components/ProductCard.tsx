@@ -1,4 +1,5 @@
 import { ShoppingCart, MessageCircle } from 'lucide-react'
+import SpeedLabel from './SpeedLabel'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Product } from '../types'
 import CatalogImage from './CatalogImage'
@@ -9,12 +10,11 @@ interface ProductCardProps {
   product: Product
   whatsappNumber: string
   onAddToCart: (product: Product) => void
-  reveal?: boolean
 }
 
-export default function ProductCard({ product, whatsappNumber, onAddToCart, reveal = true }: ProductCardProps) {
+export default function ProductCard({ product, whatsappNumber, onAddToCart }: ProductCardProps) {
   const reduceMotion = useReducedMotion()
-  const showEntrance = reveal && !reduceMotion
+  const showEntrance = !reduceMotion
   const whatsappMsg = `Hola, me interesa el producto: ${product.name} (${formatPrice(product.price)}). ¿Está disponible?`
 
   return (
@@ -78,10 +78,10 @@ export default function ProductCard({ product, whatsappNumber, onAddToCart, reve
           <button
             onClick={() => onAddToCart(product)}
             disabled={!product.is_available || product.stock <= 0}
-            className="garage-action flex-1 flex items-center justify-center gap-2 px-2 sm:px-3 py-2.5 bg-red-600 hover:bg-red-700 disabled:bg-gray-700 disabled:text-gray-500 text-white text-xs sm:text-sm font-medium rounded-lg transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+            className="garage-speed-button garage-action flex-1 flex items-center justify-center gap-2 px-2 sm:px-3 py-2.5 bg-red-600 hover:bg-red-700 disabled:bg-gray-700 disabled:text-gray-500 text-white text-xs sm:text-sm font-medium rounded-lg transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
           >
             <ShoppingCart className="hidden sm:block w-4 h-4" aria-hidden="true" />
-            Agregar
+            <SpeedLabel>Agregar</SpeedLabel>
           </button>
           <a
             aria-label={`Consultar por WhatsApp por ${product.name}`}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import SpeedLabel from '../components/SpeedLabel'
 import { Link } from 'react-router-dom'
 import { CheckCircle, ShoppingBag } from 'lucide-react'
 import { formatPrice } from '../lib/format'
@@ -106,8 +107,8 @@ export default function Checkout({ items, total, onOrderPlaced }: CheckoutProps)
               </label>
               {error && <p role="alert" className="text-red-400">{error}</p>}
               <p className="text-sm text-gray-400">El taller confirma la disponibilidad, el importe final y la forma de pago.</p>
-              <button type="submit" className="w-full rounded-lg bg-red-600 hover:bg-red-700 px-4 py-3 font-semibold text-white disabled:opacity-60">
-                {submitting ? 'Registrando pedido…' : 'Enviar pedido'}
+              <button type="submit" className="garage-speed-button w-full rounded-lg bg-red-600 hover:bg-red-700 px-4 py-3 font-semibold text-white disabled:opacity-60">
+                <SpeedLabel>{submitting ? 'Registrando pedido…' : 'Enviar pedido'}</SpeedLabel>
               </button>
             </fieldset>
           </form>

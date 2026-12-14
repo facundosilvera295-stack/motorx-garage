@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Menu, X, ShoppingCart, Wrench } from 'lucide-react'
+import { Menu, X, ShoppingCart } from 'lucide-react'
+import GarageLogo from './GarageLogo'
 
 interface NavbarProps {
   cartCount: number
@@ -24,8 +25,8 @@ export default function Navbar({ cartCount, onCartClick }: NavbarProps) {
     <nav onKeyDown={event => { if (event.key === 'Escape') setOpen(false) }} className="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#2d2d2d]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2 group">
-            <Wrench className="w-7 h-7 text-red-500 group-hover:rotate-12 transition-transform duration-300" />
+          <Link to="/" onClick={() => setOpen(false)} aria-label="MOTORX GARAGE, inicio" className="flex items-center gap-2">
+            <GarageLogo />
             <span className="text-xl font-bold tracking-wider">
               <span className="text-white">MOTOR</span>
               <span className="text-red-500">X</span>

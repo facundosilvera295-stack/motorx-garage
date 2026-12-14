@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import SpeedLabel from './SpeedLabel'
 import { CalendarDays, MessageCircle } from 'lucide-react'
 import { buildWhatsAppUrl } from '../lib/format'
 
@@ -64,8 +65,8 @@ export default function AppointmentForm({ whatsapp }: { whatsapp?: string }) {
           <textarea name="details" rows={3} maxLength={500} className={inputClass} />
         </label>
         {error && <p role="alert" className="text-red-400 sm:col-span-2">{error}</p>}
-        <button type="submit" disabled={!available} className="inline-flex items-center justify-center gap-2 justify-self-start px-5 py-3 rounded-lg bg-green-600 hover:bg-green-700 font-semibold text-white disabled:opacity-55 sm:col-span-2">
-          <MessageCircle className="w-5 h-5" aria-hidden="true" /> Solicitar por WhatsApp
+        <button type="submit" disabled={!available} className="garage-speed-button inline-flex items-center justify-center gap-2 justify-self-start px-5 py-3 rounded-lg bg-green-600 hover:bg-green-700 font-semibold text-white disabled:opacity-55 sm:col-span-2">
+          <MessageCircle className="w-5 h-5" aria-hidden="true" /> <SpeedLabel>Solicitar por WhatsApp</SpeedLabel>
         </button>
       </form>
     </section>

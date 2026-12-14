@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import SpeedLabel from './SpeedLabel'
 import { Check, ChevronDown } from 'lucide-react'
 
 interface CatalogPickerProps {
@@ -68,11 +69,11 @@ export default function CatalogPicker({ label, value, options, onChange, alignEn
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}
     >
-      <button ref={trigger} type="button" className="catalog-picker-trigger" aria-expanded={open}
+      <button ref={trigger} type="button" className="catalog-picker-trigger garage-speed-button" aria-expanded={open}
         aria-label={`${label}: ${selectedLabel}`} aria-controls={open ? id : undefined}
         onClick={() => setOpen(current => !current)}
       >
-        <span className="truncate">{selectedLabel}</span>
+        <SpeedLabel>{selectedLabel}</SpeedLabel>
         <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
       </button>
       {open && (

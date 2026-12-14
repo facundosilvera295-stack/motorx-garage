@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Wrench, LogIn, AlertCircle } from 'lucide-react'
+import { LogIn, AlertCircle } from 'lucide-react'
+import GarageLogo from '../../components/GarageLogo'
 import { supabase } from '../../lib/supabase'
 import { isMotorxAdmin } from '../../lib/admin'
 
@@ -48,7 +49,7 @@ export default function AdminLogin() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-red-500/10 rounded-2xl mb-4">
-            <Wrench className="w-8 h-8 text-red-500" />
+            <GarageLogo className="size-12 object-contain" />
           </div>
           <h1 className="text-2xl font-bold text-white">Panel Administrador</h1>
           <p className="text-gray-400 text-sm mt-1">MOTORX GARAGE</p>
