@@ -1,4 +1,5 @@
 import { X, Minus, Plus, Trash2, MessageCircle, ShoppingCart } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
 import type { CartItem } from '../types'
 import CatalogImage from './CatalogImage'
 import { productFallbackImage } from '../lib/catalogImages'
@@ -16,6 +17,9 @@ interface CartDrawerProps {
 }
 
 export default function CartDrawer({ open, onClose, items, total, whatsappNumber, onRemove, onUpdateQuantity, onClear }: CartDrawerProps) {
+  const { pathname, search, hash } = useLocation()
+  const catalogDestination = pathname === '/productos' ? { pathname, search, hash } : '/productos'
+
   const buildOrderMessage = () => {
     let msg = '¡Hola! Me gustaría consultar por los siguientes productos:\n\n'
     items.forEach((item, i) => {
@@ -31,6 +35,7 @@ export default function CartDrawer({ open, onClose, items, total, whatsappNumber
         <div className="fixed inset-0 bg-black/50 z-50" onClick={onClose} />
       )}
       <div
+        inert={!open}
         className={`fixed top-0 right-0 h-full w-full max-w-md bg-[#141414] border-l border-[#2d2d2d] z-50 transform transition-transform duration-300 ${
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
@@ -108,6 +113,14 @@ export default function CartDrawer({ open, onClose, items, total, whatsappNumber
                   <MessageCircle className="w-5 h-5" />
                   Consultar por WhatsApp
                 </a>
+                <Link
+                  to={catalogDestination}
+                  onClick={onClose}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 border border-[#3d3d3d] hover:border-red-500/40 hover:bg-red-500/10 text-white text-sm font-semibold rounded-lg transition-colors"
+                >
+                  <Plus className="w-4 h-4" aria-hidden="true" />
+                  Seguir agregando
+                </Link>
                 <button
                   onClick={onClear}
                   className="w-full py-2 text-sm text-gray-400 hover:text-red-400 transition-all"
