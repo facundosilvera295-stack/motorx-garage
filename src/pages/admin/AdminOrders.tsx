@@ -7,20 +7,30 @@ import type { Order } from '../../types'
 export default function AdminOrders() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
   const [viewing, setViewing] = useState<Order | null>(null)
 
   useEffect(() => { fetch() }, [])
 
   async function fetch() {
     setLoading(true)
-    const { data } = await supabase.from('orders').select('*').order('created_at', { ascending: false })
+    const { data, error: loadError } = await supabase.from('orders').select('*').order('created_at', { ascending: false })
+    if (loadError) setError('No se pudieron cargar los pedidos.')
     if (data) setOrders(data as Order[])
     setLoading(false)
   }
 
   async function updateStatus(id: string, status: string) {
-    await supabase.from('orders').update({ status }).eq('id', id)
-    fetch()
+    setSaving(true)
+    setError('')
+    const { error: saveError } = await supabase.from('orders').update({ status }).eq('id', id).select('id').single()
+    if (saveError) {
+      setError('No se pudo cambiar el estado del pedido.')
+    } else {
+      setOrders(current => current.map(order => order.id === id ? { ...order, status } : order))
+    }
+    setSaving(false)
   }
 
   const statusColors: Record<string, string> = {
@@ -35,6 +45,8 @@ export default function AdminOrders() {
       <div className="mb-6">
         <h2 className="text-xl font-bold text-white">Pedidos ({orders.length})</h2>
       </div>
+
+      {error && <p role="alert" className="mb-4 text-sm text-red-400">{error}</p>}
 
       {viewing && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setViewing(null)}>
@@ -85,6 +97,8 @@ export default function AdminOrders() {
                 <span className="text-white font-bold text-sm">{formatPrice(order.total)}</span>
                 <select
                   value={order.status}
+                  disabled={saving}
+                  aria-label="Estado del pedido"
                   onChange={e => updateStatus(order.id, e.target.value)}
                   className={`px-2 py-1 rounded text-xs font-medium border-0 cursor-pointer ${statusColors[order.status] || statusColors.pending}`}
                 >

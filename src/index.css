@@ -53,3 +53,135 @@ body {
 .animate-fade-in {
   animation: fadeIn 0.5s ease-out forwards;
 }
+
+.garage-hero {
+  min-height: max(42rem, 92svh);
+  padding-block: 7rem 8rem;
+  isolation: isolate;
+  background: #110b0c;
+}
+
+.garage-hero-photo,
+.garage-hero-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.garage-hero-photo {
+  background: url('/images/taller-motorx.webp') center 60% / cover;
+  animation: garage-background 20s ease-in-out infinite alternate;
+}
+
+.garage-hero-shade {
+  background:
+    linear-gradient(0deg, #0a0a0a, transparent 42%),
+    linear-gradient(90deg, rgb(8 7 8 / 96%), rgb(13 6 8 / 76%) 46%, rgb(27 9 12 / 27%));
+}
+
+.garage-title {
+  letter-spacing: -.055em;
+  line-height: .94;
+  overflow-wrap: anywhere;
+}
+
+.garage-title span {
+  display: block;
+  animation: garage-title-in .8s .2s cubic-bezier(.2,.65,.25,1) both;
+}
+
+.garage-title .garage-title-accent {
+  animation-delay: .38s;
+  margin-top: .11em;
+  text-shadow: 0 0 .65em rgb(239 68 68 / 24%);
+}
+
+.garage-traffic {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6.5rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.garage-road {
+  position: absolute;
+  inset: 44% 0 0;
+  border-top: 1px solid rgb(239 68 68 / 23%);
+  background: linear-gradient(0deg, #0a0a0a, rgb(36 14 18 / 65%));
+}
+
+.garage-road::after {
+  content: '';
+  position: absolute;
+  top: 52%;
+  inset-inline: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 15%) 0 32px, transparent 32px 60px);
+}
+
+.garage-car {
+  position: absolute;
+  bottom: 32%;
+  left: 0;
+  width: 5.5rem;
+  color: #f87171;
+  opacity: .78;
+  filter: drop-shadow(0 0 7px currentColor);
+  animation: garage-car-pass 13.5s linear infinite;
+}
+
+.garage-car:nth-child(3) {
+  color: #fca5a5;
+  animation-delay: -4.5s;
+}
+
+.garage-car:nth-child(4) {
+  color: #fed7aa;
+  animation-delay: -9s;
+}
+
+.garage-car svg {
+  width: 100%;
+  height: 3.6rem;
+  stroke-width: 1;
+  fill: #210c10;
+}
+
+.garage-car::before {
+  content: '';
+  position: absolute;
+  right: 88%;
+  top: 49%;
+  width: 6rem;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.garage-hero[data-paused='true'] .garage-hero-photo,
+.garage-hero[data-paused='true'] .garage-car {
+  animation-play-state: paused;
+}
+
+@keyframes garage-background {
+  from { transform: scale(1.03); }
+  to { transform: scale(1.14) translate(-2%, 1%); }
+}
+
+@keyframes garage-title-in {
+  from { opacity: 0; transform: translateY(.25em); clip-path: inset(100% 0 0); }
+  to { opacity: 1; transform: none; clip-path: inset(0 0 -40%); }
+}
+
+@keyframes garage-car-pass {
+  from { transform: translateX(-12rem); }
+  to { transform: translateX(calc(100vw + 8rem)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .garage-hero-photo,
+  .garage-title span { animation: none; }
+  .garage-car,
+  .garage-motion-button { display: none; }
+}

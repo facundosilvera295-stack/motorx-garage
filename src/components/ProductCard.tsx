@@ -1,6 +1,8 @@
 import { ShoppingCart, MessageCircle } from 'lucide-react'
 import { motion } from 'framer-motion'
 import type { Product } from '../types'
+import CatalogImage from './CatalogImage'
+import { productFallbackImage } from '../lib/catalogImages'
 import { formatPrice, buildWhatsAppUrl } from '../lib/format'
 
 interface ProductCardProps {
@@ -22,17 +24,12 @@ export default function ProductCard({ product, whatsappNumber, onAddToCart }: Pr
       className="group bg-[#1e1e1e] rounded-xl overflow-hidden border border-[#2d2d2d] hover:border-red-500/30 hover:shadow-lg hover:shadow-red-500/5 transition-all duration-300"
     >
       <div className="relative aspect-square bg-[#141414] overflow-hidden">
-        {product.image_url ? (
-          <img
-            src={product.image_url}
-            alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-600">
-            <ShoppingCart className="w-16 h-16" />
-          </div>
-        )}
+        <CatalogImage
+          src={product.image_url}
+          fallbackSrc={productFallbackImage(product.slug)}
+          alt={product.name}
+          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+        />
         {product.is_offer && product.offer_label && (
           <span className="absolute top-3 left-3 px-3 py-1 bg-red-500 text-white text-xs font-bold rounded-full">
             {product.offer_label}

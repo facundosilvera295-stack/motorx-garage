@@ -1,7 +1,7 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, MessageCircle, Wrench, Shield, Clock, Star } from 'lucide-react'
+import { ArrowRight, MessageCircle, Wrench, Shield, Clock, Star, Car, Pause, Play } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { buildWhatsAppUrl } from '../lib/format'
 import type { Product } from '../types'
@@ -15,8 +15,9 @@ interface HomeProps {
 
 export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps) {
   const [featured, setFeatured] = useState<Product[]>([])
-  const [scrollY, setScrollY] = useState(0)
-  const heroRef = useRef<HTMLDivElement>(null)
+  const [paused, setPaused] = useState(false)
+  const title = config.hero_title?.trim() || 'MOTORX GARAGE'
+  const garageSuffix = /^(.+?)\s+(garage)$/i.exec(title)
 
   useEffect(() => {
     supabase
@@ -30,25 +31,17 @@ export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps)
       })
   }, [])
 
-  useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY)
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
   return (
     <div>
-      {/* Hero Section with Parallax */}
-      <section ref={heroRef} className="relative h-screen flex items-center overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: 'url(https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=1920&q=80)',
-            transform: `translateY(${scrollY * 0.4}px)`,
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/50" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent" />
+      <section className="garage-hero relative flex items-center overflow-hidden" data-paused={paused}>
+        <div className="garage-hero-photo" aria-hidden="true" />
+        <div className="garage-hero-shade" aria-hidden="true" />
+        <div className="garage-traffic" aria-hidden="true">
+          <div className="garage-road" />
+          <div className="garage-car"><Car /></div>
+          <div className="garage-car"><Car /></div>
+          <div className="garage-car"><Car /></div>
+        </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <motion.div
@@ -67,10 +60,13 @@ export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps)
               <span className="text-red-400 text-sm font-medium">Taller Mecánico & Repuestos</span>
             </motion.div>
 
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black mb-4">
-              <span className="text-white">{config.hero_title || 'MOTORX'}</span>
-              <br />
-              <span className="text-red-500">GARAGE</span>
+            <h1 className="garage-title text-5xl sm:text-6xl lg:text-7xl font-black mb-4">
+              {garageSuffix ? (
+                <>
+                  <span className="text-white">{garageSuffix[1]}</span>
+                  <span className="garage-title-accent text-red-500">{garageSuffix[2]}</span>
+                </>
+              ) : <span className="text-white">{title}</span>}
             </h1>
 
             <p className="text-gray-300 text-lg sm:text-xl mb-8 leading-relaxed max-w-lg">
@@ -97,6 +93,14 @@ export default function Home({ whatsappNumber, config, onAddToCart }: HomeProps)
             </div>
           </motion.div>
         </div>
+        <button
+          type="button"
+          className="garage-motion-button absolute right-4 sm:right-8 bottom-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/65 px-3 py-2 text-sm text-white hover:bg-black"
+          onClick={() => setPaused(value => !value)}
+        >
+          {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+          {paused ? 'Reanudar fondo' : 'Pausar fondo'}
+        </button>
       </section>
 
       {/* Features */}

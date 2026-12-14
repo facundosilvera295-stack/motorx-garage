@@ -1,11 +1,17 @@
-# Crear usuario administrador
+# Habilitar el panel administrador
 
-Después de ejecutar la migración principal, crea el usuario admin desde el Dashboard de Supabase:
+En una instalación nueva, ejecuta primero `migration.sql` y `admin-security.sql`. En la instalación existente de MOTORX solo se aplica `admin-security.sql`.
 
-1. Ve a **Authentication > Users**
-2. Click en **"Add user"** > **"Create new user"**
-3. Ingresa el email y contraseña que definiste para el taller
-4. Marca **"Auto Confirm User"**
-5. Click en **"Create user"**
+Selecciona en **Authentication → Users** la cuenta confirmada que administrará MOTORX GARAGE. Desde el editor SQL de Supabase, asigna el permiso al UUID de esa cuenta:
 
-Esto creará el usuario que podrá iniciar sesión en el panel `/admin` de la web.
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+  || '{"motorx_admin": true}'::jsonb
+where id = 'UUID-DE-LA-CUENTA'::uuid
+  and email_confirmed_at is not null;
+```
+
+Verifica que el cambio se haya aplicado a una sola cuenta. Si el usuario tenía una sesión activa, debe cerrarla e iniciar sesión de nuevo en `/admin` para obtener el permiso actualizado.
+
+El catálogo y las fotos son de lectura pública. Las escrituras del catálogo y la gestión de pedidos requieren el permiso `motorx_admin` en los metadatos de aplicación de Supabase Auth. El bucket `motorx-images` admite JPG, PNG o WebP de hasta 5 MB.

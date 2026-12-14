@@ -1,5 +1,7 @@
 import { X, Minus, Plus, Trash2, MessageCircle, ShoppingCart } from 'lucide-react'
 import type { CartItem } from '../types'
+import CatalogImage from './CatalogImage'
+import { productFallbackImage } from '../lib/catalogImages'
 import { formatPrice, buildWhatsAppUrl } from '../lib/format'
 
 interface CartDrawerProps {
@@ -57,13 +59,8 @@ export default function CartDrawer({ open, onClose, items, total, whatsappNumber
                 {items.map(item => (
                   <div key={item.product.id} className="flex gap-3 bg-[#1e1e1e] rounded-lg p-3 border border-[#2d2d2d]">
                     <div className="w-16 h-16 rounded-lg bg-[#0a0a0a] overflow-hidden shrink-0">
-                      {item.product.image_url ? (
-                        <img src={item.product.image_url} alt={item.product.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-600">
-                          <ShoppingCart className="w-6 h-6" />
-                        </div>
-                      )}
+                      <CatalogImage src={item.product.image_url} fallbackSrc={productFallbackImage(item.product.slug)}
+                        alt="" className="w-full h-full object-contain" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <h4 className="text-white text-sm font-medium truncate">{item.product.name}</h4>

@@ -2,37 +2,42 @@ import { useEffect, useState } from 'react'
 import { Pencil, Tag } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { formatPrice } from '../../lib/format'
+import CatalogImage from '../../components/CatalogImage'
+import { productFallbackImage } from '../../lib/catalogImages'
 import type { Product } from '../../types'
 
 export default function AdminOffers() {
   const [products, setProducts] = useState<Product[]>([])
   const [allProducts, setAllProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => { fetch() }, [])
 
   async function fetch() {
     setLoading(true)
-    const [{ data: offers }, { data: all }] = await Promise.all([
+    const [{ data: offers, error: offersError }, { data: all, error: productsError }] = await Promise.all([
       supabase.from('products').select('*, category:categories(*)').eq('is_offer', true).order('created_at', { ascending: false }),
       supabase.from('products').select('id, name, price, is_offer').eq('is_offer', false),
     ])
+    if (offersError || productsError) setError('No se pudieron cargar las ofertas.')
     if (offers) setProducts(offers as Product[])
     if (all) setAllProducts(all as Product[])
     setLoading(false)
   }
 
-  async function toggleOffer(id: string, isOffer: boolean, label?: string) {
-    await supabase.from('products').update({
-      is_offer: isOffer,
-      offer_label: isOffer ? (label || 'OFERTA') : null,
-    }).eq('id', id)
-    fetch()
-  }
-
-  async function updateLabel(id: string, label: string) {
-    await supabase.from('products').update({ offer_label: label }).eq('id', id)
-    fetch()
+  async function saveOffer(id: string, update: Pick<Partial<Product>, 'is_offer' | 'offer_label'>) {
+    if (saving) return
+    setSaving(true)
+    setError('')
+    const { error: saveError } = await supabase.from('products').update(update).eq('id', id).select('id').single()
+    if (saveError) {
+      setError('No se pudo actualizar la oferta.')
+    } else {
+      await fetch()
+    }
+    setSaving(false)
   }
 
   return (
@@ -41,6 +46,8 @@ export default function AdminOffers() {
         <h2 className="text-xl font-bold text-white mb-1">Gestión de Ofertas</h2>
         <p className="text-gray-400 text-sm">Marca productos como oferta y personaliza las etiquetas</p>
       </div>
+
+      {error && <p role="alert" className="mb-4 text-sm text-red-400">{error}</p>}
 
       <div className="mb-8">
         <h3 className="text-white font-medium mb-3 flex items-center gap-2">
@@ -56,7 +63,7 @@ export default function AdminOffers() {
               <div key={p.id} className="flex items-center justify-between p-4 bg-[#1e1e1e] rounded-lg border border-red-500/20">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded bg-[#2d2d2d] overflow-hidden shrink-0">
-                    {p.image_url && <img src={p.image_url} alt="" className="w-full h-full object-cover" />}
+                    <CatalogImage src={p.image_url} fallbackSrc={productFallbackImage(p.slug)} alt="" className="w-full h-full object-contain" />
                   </div>
                   <div>
                     <p className="text-white text-sm font-medium">{p.name}</p>
@@ -67,13 +74,18 @@ export default function AdminOffers() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <input
-                    value={p.offer_label || ''}
-                    onChange={e => updateLabel(p.id, e.target.value)}
-                    placeholder="Etiqueta"
-                    className="w-24 px-2 py-1 bg-[#141414] border border-[#2d2d2d] rounded text-white text-xs focus:outline-none focus:border-red-500/50"
-                  />
-                  <button onClick={() => toggleOffer(p.id, false)} className="px-3 py-1 text-xs bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded transition-all">
+                  <form className="flex items-center gap-2" onSubmit={e => {
+                    e.preventDefault()
+                    const label = String(new FormData(e.currentTarget).get('label') || '').trim()
+                    if (label !== (p.offer_label || '')) void saveOffer(p.id, { offer_label: label || null })
+                  }}>
+                    <input name="label" defaultValue={p.offer_label || ''} disabled={saving}
+                      aria-label={'Etiqueta de ' + p.name} placeholder="Etiqueta"
+                      className="w-24 px-2 py-1 bg-[#141414] border border-[#2d2d2d] rounded text-white text-xs focus:outline-none focus:border-red-500/50"
+                    />
+                    <button disabled={saving} className="text-xs text-gray-300 hover:text-white">Guardar</button>
+                  </form>
+                  <button disabled={saving} onClick={() => saveOffer(p.id, { is_offer: false, offer_label: null })} className="px-3 py-1 text-xs bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded transition-all">
                     Quitar
                   </button>
                 </div>
@@ -97,7 +109,7 @@ export default function AdminOffers() {
                   <p className="text-white text-sm">{p.name}</p>
                   <p className="text-gray-400 text-xs">{formatPrice(p.price)}</p>
                 </div>
-                <button onClick={() => toggleOffer(p.id, true)} className="px-3 py-1 text-xs bg-green-500/10 text-green-400 hover:bg-green-500/20 rounded transition-all">
+                <button disabled={saving} onClick={() => saveOffer(p.id, { is_offer: true, offer_label: 'OFERTA' })} className="px-3 py-1 text-xs bg-green-500/10 text-green-400 hover:bg-green-500/20 rounded transition-all">
                   Marcar oferta
                 </button>
               </div>

@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Wrench, LogIn, AlertCircle } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { isMotorxAdmin } from '../../lib/admin'
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('')
@@ -10,20 +11,36 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
+  useEffect(() => {
+    let active = true
+    void supabase.auth.getUser().then(({ data }) => {
+      if (active && isMotorxAdmin(data.user)) navigate('/admin/dashboard', { replace: true })
+    })
+    return () => { active = false }
+  }, [navigate])
+
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setLoading(true)
 
-    const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
+    const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    setLoading(false)
 
     if (authError) {
-      setError('Credenciales incorrectas. Verifica tu email y contraseña.')
-      setLoading(false)
+      setError(authError.status === 400 || authError.status === 401
+        ? 'Revisá tu correo y contraseña e intentá de nuevo.'
+        : 'No se pudo conectar con el servicio de acceso. Volvé a intentar.')
       return
     }
 
-    navigate('/admin/dashboard')
+    if (!isMotorxAdmin(data.user)) {
+      await supabase.auth.signOut({ scope: 'local' })
+      setError('Esta cuenta no tiene permiso para administrar MOTORX GARAGE.')
+      return
+    }
+
+    navigate('/admin/dashboard', { replace: true })
   }
 
   return (
@@ -39,15 +56,17 @@ export default function AdminLogin() {
 
         <form onSubmit={handleLogin} className="space-y-4 p-6 bg-[#1e1e1e] rounded-xl border border-[#2d2d2d]">
           {error && (
-            <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
+            <div role="alert" className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-sm text-gray-400 mb-1.5">Email</label>
+            <label htmlFor="admin-email" className="block text-sm text-gray-400 mb-1.5">Correo electrónico</label>
             <input
+              id="admin-email"
+              autoComplete="username"
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -58,8 +77,10 @@ export default function AdminLogin() {
           </div>
 
           <div>
-            <label className="block text-sm text-gray-400 mb-1.5">Contraseña</label>
+            <label htmlFor="admin-password" className="block text-sm text-gray-400 mb-1.5">Contraseña</label>
             <input
+              id="admin-password"
+              autoComplete="current-password"
               type="password"
               value={password}
               onChange={e => setPassword(e.target.value)}
@@ -84,6 +105,7 @@ export default function AdminLogin() {
             )}
           </button>
         </form>
+        <Link to="/" className="block mt-5 text-center text-sm text-gray-400 hover:text-white">Volver a la tienda</Link>
       </div>
     </div>
   )

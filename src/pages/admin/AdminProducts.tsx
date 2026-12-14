@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react'
 import { Plus, Pencil, Trash2, Save, X, ImageIcon } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { formatPrice } from '../../lib/format'
+import { catalogSlug } from '../../lib/admin'
+import { productFallbackImage } from '../../lib/catalogImages'
+import CatalogImage from '../../components/CatalogImage'
 import type { Product, Category } from '../../types'
+
+const IMAGE_EXTENSIONS = new Map([
+  ['image/jpeg', 'jpg'], ['image/png', 'png'], ['image/webp', 'webp'],
+])
 
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([])
@@ -10,21 +17,32 @@ export default function AdminProducts() {
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<Partial<Product> | null>(null)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [formError, setFormError] = useState('')
+  const [selectedImage, setSelectedImage] = useState<{ file: File; preview: string } | null>(null)
+
+  useEffect(() => {
+    return () => { if (selectedImage) URL.revokeObjectURL(selectedImage.preview) }
+  }, [selectedImage])
 
   useEffect(() => { fetch() }, [])
 
   async function fetch() {
     setLoading(true)
-    const [{ data: prods }, { data: cats }] = await Promise.all([
+    setError('')
+    const [{ data: prods, error: productsError }, { data: cats, error: categoriesError }] = await Promise.all([
       supabase.from('products').select('*, category:categories(*)').order('created_at', { ascending: false }),
       supabase.from('categories').select('*').order('sort_order'),
     ])
+    if (productsError || categoriesError) setError('No se pudo cargar el catálogo completo. Volvé a intentar.')
     if (prods) setProducts(prods as Product[])
     if (cats) setCategories(cats)
     setLoading(false)
   }
 
   function startNew() {
+    setFormError('')
+    setSelectedImage(null)
     setEditing({
       name: '', slug: '', description: '', price: 0, original_price: null,
       image_url: '', category_id: categories[0]?.id || '', stock: 0,
@@ -33,60 +51,106 @@ export default function AdminProducts() {
   }
 
   function startEdit(p: Product) {
+    setFormError('')
+    setSelectedImage(null)
     setEditing({ ...p })
   }
 
-  async function handleSave() {
-    if (!editing?.name) return
-    setSaving(true)
-
-    const slug = editing.slug || editing.name!.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-    const payload = {
-      name: editing.name,
-      slug,
-      description: editing.description || null,
-      price: Number(editing.price) || 0,
-      original_price: editing.original_price ? Number(editing.original_price) : null,
-      image_url: editing.image_url || null,
-      category_id: editing.category_id || null,
-      stock: Number(editing.stock) || 0,
-      is_available: editing.is_available ?? true,
-      is_offer: editing.is_offer ?? false,
-      offer_label: editing.offer_label || null,
-    }
-
-    if (editing.id) {
-      await supabase.from('products').update(payload).eq('id', editing.id)
-    } else {
-      await supabase.from('products').insert(payload)
-    }
-
+  function closeEditor() {
+    if (saving) return
     setEditing(null)
-    setSaving(false)
-    fetch()
+    setSelectedImage(null)
+  }
+
+  async function handleSave() {
+    if (!editing || saving) return
+    const name = editing.name?.trim()
+    const slug = editing.slug || catalogSlug(name || '')
+    const price = Number(editing.price)
+    const stock = Number(editing.stock)
+    const originalPrice = editing.original_price ?? null
+
+    if (!name || !slug) {
+      setFormError('Ingresá un nombre de producto con letras o números.')
+      return
+    }
+    if (!Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0 ||
+        (originalPrice !== null && (!Number.isFinite(originalPrice) || originalPrice < 0))) {
+      setFormError('El precio debe ser positivo o cero y el stock debe ser un número entero desde cero.')
+      return
+    }
+
+    let imageUrl = editing.image_url?.trim() || null
+    if (imageUrl && !/^https:\/\/[^\s]+$/i.test(imageUrl) && !/^\/images\/[a-z0-9._-]+$/i.test(imageUrl)) {
+      setFormError('Usá una URL HTTPS o seleccioná un archivo de imagen.')
+      return
+    }
+
+    setFormError('')
+    setSaving(true)
+    try {
+      if (selectedImage) {
+        const { file } = selectedImage
+        const path = 'products/' + crypto.randomUUID() + '.' + IMAGE_EXTENSIONS.get(file.type)
+        const images = supabase.storage.from('motorx-images')
+        const { error: uploadError } = await images.upload(path, file, { contentType: file.type })
+        if (uploadError) {
+          setFormError('No se pudo subir la imagen. Revisá el permiso de acceso y volvé a intentar.')
+          return
+        }
+        imageUrl = images.getPublicUrl(path).data.publicUrl
+        setEditing({ ...editing, image_url: imageUrl })
+        setSelectedImage(null)
+      }
+
+      const payload = {
+        name, slug, price, stock,
+        description: editing.description?.trim() || null,
+        original_price: originalPrice,
+        image_url: imageUrl,
+        category_id: editing.category_id || null,
+        is_available: editing.is_available ?? true,
+        is_offer: editing.is_offer ?? false,
+        offer_label: editing.offer_label?.trim() || null,
+      }
+      const query = editing.id
+        ? supabase.from('products').update(payload).eq('id', editing.id)
+        : supabase.from('products').insert(payload)
+      const { error: saveError } = await query.select('id').single()
+      if (saveError) {
+        setFormError(saveError.code === '23505'
+          ? 'Ya existe un producto con ese nombre.'
+          : 'No se pudo guardar el producto. Revisá los datos y volvé a intentar.')
+        return
+      }
+
+      setEditing(null)
+      void fetch()
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function handleDelete(id: string) {
     if (!confirm('¿Eliminar este producto?')) return
-    await supabase.from('products').delete().eq('id', id)
-    fetch()
-  }
-
-  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file || !editing) return
-
-    const ext = file.name.split('.').pop()
-    const path = `products/${Date.now()}.${ext}`
-
-    const { error } = await supabase.storage.from('motorx-images').upload(path, file, { upsert: true })
-    if (error) {
-      alert('Error al subir imagen. Verifica que el bucket "motorx-images" exista en Supabase Storage.')
+    const { error: deleteError } = await supabase.from('products').delete().eq('id', id).select('id').single()
+    if (deleteError) {
+      setError('No se pudo eliminar el producto.')
       return
     }
+    void fetch()
+  }
 
-    const { data: urlData } = supabase.storage.from('motorx-images').getPublicUrl(path)
-    setEditing({ ...editing, image_url: urlData.publicUrl })
+  function handleImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!IMAGE_EXTENSIONS.has(file.type) || file.size > 5 * 1024 * 1024 || !file.size) {
+      setFormError('Seleccioná una imagen JPG, PNG o WebP de hasta 5 MB.')
+      return
+    }
+    setFormError('')
+    setSelectedImage({ file, preview: URL.createObjectURL(file) })
   }
 
   return (
@@ -98,15 +162,18 @@ export default function AdminProducts() {
         </button>
       </div>
 
+      {error && <p role="alert" className="mb-4 text-sm text-red-400">{error}</p>}
+
       {/* Edit Modal */}
       {editing && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setEditing(null)}>
-          <div className="bg-[#1e1e1e] rounded-xl border border-[#2d2d2d] w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={closeEditor}>
+          <div className="bg-[#1e1e1e] rounded-xl border border-[#2d2d2d] w-full max-w-lg max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="product-editor-title" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b border-[#2d2d2d]">
-              <h3 className="text-white font-semibold">{editing.id ? 'Editar' : 'Nuevo'} Producto</h3>
-              <button onClick={() => setEditing(null)} className="text-gray-400 hover:text-white"><X className="w-5 h-5" /></button>
+              <h3 id="product-editor-title" className="text-white font-semibold">{editing.id ? 'Editar' : 'Nuevo'} Producto</h3>
+              <button onClick={closeEditor} disabled={saving} aria-label="Cerrar editor" className="text-gray-400 hover:text-white"><X className="w-5 h-5" /></button>
             </div>
-            <div className="p-4 space-y-4">
+            <fieldset disabled={saving} className="p-4 space-y-4">
+              {formError && <p role="alert" className="text-sm text-red-400">{formError}</p>}
               <div>
                 <label className="block text-sm text-gray-400 mb-1">Nombre *</label>
                 <input value={editing.name || ''} onChange={e => setEditing({ ...editing, name: e.target.value })}
@@ -146,18 +213,20 @@ export default function AdminProducts() {
               </div>
               <div>
                 <label className="block text-sm text-gray-400 mb-1">URL de imagen</label>
-                <input value={editing.image_url || ''} onChange={e => setEditing({ ...editing, image_url: e.target.value })}
+                <input value={editing.image_url || ''} onChange={e => { setSelectedImage(null); setEditing({ ...editing, image_url: e.target.value }) }}
                   className="w-full px-3 py-2 bg-[#141414] border border-[#2d2d2d] rounded-lg text-white text-sm focus:outline-none focus:border-red-500/50"
                   placeholder="https://..." />
                 <div className="mt-2 flex items-center gap-3">
                   <label className="flex items-center gap-2 px-3 py-1.5 bg-[#2d2d2d] hover:bg-[#3d3d3d] rounded-lg cursor-pointer text-sm text-gray-300 transition-colors">
                     <ImageIcon className="w-4 h-4" />
-                    Subir imagen
-                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                    Elegir imagen
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageSelect} className="sr-only" />
                   </label>
-                  {editing.image_url && (
-                    <img src={editing.image_url} alt="" className="w-10 h-10 rounded object-cover" />
-                  )}
+                  <div className="w-12 h-12 rounded overflow-hidden bg-[#141414]">
+                    <CatalogImage src={selectedImage?.preview || editing.image_url} fallbackSrc={productFallbackImage(editing.slug || '')}
+                      alt="Vista previa de la imagen" className="w-full h-full object-contain" />
+                  </div>
+                  {selectedImage && <span className="truncate text-xs text-gray-400">{selectedImage.file.name}</span>}
                 </div>
               </div>
               <div className="flex items-center gap-6">
@@ -180,10 +249,10 @@ export default function AdminProducts() {
                     placeholder="20% OFF" />
                 </div>
               )}
-            </div>
+            </fieldset>
             <div className="flex justify-end gap-2 p-4 border-t border-[#2d2d2d]">
-              <button onClick={() => setEditing(null)} className="px-4 py-2 text-gray-400 hover:text-white text-sm transition-colors">Cancelar</button>
-              <button onClick={handleSave} disabled={saving || !editing.name}
+              <button onClick={closeEditor} disabled={saving} className="px-4 py-2 text-gray-400 hover:text-white text-sm transition-colors">Cancelar</button>
+              <button onClick={handleSave} disabled={saving || !editing.name?.trim()}
                 className="flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 disabled:bg-gray-700 text-white text-sm font-medium rounded-lg transition-all">
                 <Save className="w-4 h-4" /> {saving ? 'Guardando...' : 'Guardar'}
               </button>
@@ -216,7 +285,7 @@ export default function AdminProducts() {
                   <td className="py-3">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded bg-[#2d2d2d] overflow-hidden shrink-0">
-                        {p.image_url && <img src={p.image_url} alt="" className="w-full h-full object-cover" />}
+                        <CatalogImage src={p.image_url} fallbackSrc={productFallbackImage(p.slug)} alt="" className="w-full h-full object-contain" />
                       </div>
                       <div>
                         <p className="text-white font-medium truncate max-w-[200px]">{p.name}</p>
@@ -237,10 +306,10 @@ export default function AdminProducts() {
                   </td>
                   <td className="py-3 text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <button onClick={() => startEdit(p)} className="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded transition-all">
+                      <button onClick={() => startEdit(p)} aria-label={'Editar ' + p.name} className="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded transition-all">
                         <Pencil className="w-4 h-4" />
                       </button>
-                      <button onClick={() => handleDelete(p.id)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-500/5 rounded transition-all">
+                      <button onClick={() => handleDelete(p.id)} aria-label={'Eliminar ' + p.name} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-500/5 rounded transition-all">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>

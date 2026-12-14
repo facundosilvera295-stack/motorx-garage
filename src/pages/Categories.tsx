@@ -4,6 +4,8 @@ import { motion } from 'framer-motion'
 import { ChevronRight, Package } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { Category } from '../types'
+import CatalogImage from '../components/CatalogImage'
+import { categoryFallbackImage } from '../lib/catalogImages'
 
 export default function Categories() {
   const [categories, setCategories] = useState<(Category & { product_count: number })[]>([])
@@ -76,9 +78,13 @@ export default function Categories() {
                   className="group flex items-center gap-4 p-6 bg-[#1e1e1e] rounded-xl border border-[#2d2d2d] hover:border-red-500/30 hover:shadow-lg hover:shadow-red-500/5 transition-all duration-300"
                 >
                   <div className="w-14 h-14 rounded-xl bg-red-500/10 flex items-center justify-center text-2xl shrink-0 group-hover:bg-red-500/20 transition-colors overflow-hidden">
-                    {cat.image_url ? (
-                      <img src={cat.image_url} alt={cat.name} className="w-full h-full object-cover rounded-xl" />
-                    ) : categoryIcons[cat.slug] || <Package className="w-6 h-6 text-red-500" />}
+                    <CatalogImage
+                      src={cat.image_url}
+                      fallbackSrc={categoryFallbackImage(cat.slug)}
+                      alt=""
+                      className="w-full h-full object-contain"
+                      fallback={categoryIcons[cat.slug] || <Package className="w-6 h-6 text-red-500" />}
+                    />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-white font-semibold group-hover:text-red-500 transition-colors">

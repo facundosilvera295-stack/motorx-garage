@@ -26,13 +26,12 @@ VITE_SUPABASE_ANON_KEY=tu-anon-key-aqui
 1. Ve al **SQL Editor** en tu Dashboard de Supabase
 2. Ejecuta el contenido de `supabase/migration.sql`
 3. Ve a **Settings > API > Exposed schemas** y agrega `motorx_garage`
-4. Crea el usuario administrador desde **Authentication > Users > Add user**
+4. Aplica `supabase/admin-security.sql` para activar los permisos del panel y preparar el almacenamiento de imágenes.
+5. Asigna el permiso a la cuenta confirmada según [la guía de administración](supabase/create-admin.md).
 
-### 3. Storage (opcional, para subir imágenes)
+### 3. Vercel
 
-1. Ve a **Storage** en Supabase
-2. Crea un bucket llamado `motorx-images`
-3. Hazlo público (para que las imágenes sean accesibles)
+Importa el repositorio como Vite. Configura `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con la URL y la clave pública del proyecto. `vercel.json` permite abrir directamente las rutas internas.
 
 ### 4. Desarrollo
 
