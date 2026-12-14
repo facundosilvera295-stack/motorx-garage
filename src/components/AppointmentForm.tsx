@@ -3,7 +3,7 @@ import SpeedLabel from './SpeedLabel'
 import { CalendarDays, MessageCircle } from 'lucide-react'
 import { buildWhatsAppUrl } from '../lib/format'
 
-const inputClass = 'mt-1.5 w-full rounded-lg border border-[#3b3b3b] bg-[#141414] px-3 py-2.5 text-white focus-visible:outline-2 focus-visible:outline-red-400'
+const inputClass = 'mt-1 min-h-11 w-full min-w-0 rounded-lg border border-[#3b3b3b] bg-[#141414] px-2.5 py-2 text-base text-white focus-visible:outline-2 focus-visible:outline-red-400'
 const workshopDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/Asuncion', year: 'numeric', month: '2-digit', day: '2-digit',
 })
@@ -37,35 +37,37 @@ export default function AppointmentForm({ whatsapp }: { whatsapp?: string }) {
   }
 
   return (
-    <section aria-labelledby="appointment-title" className="mb-10 rounded-2xl border border-[#2d2d2d] bg-[#1e1e1e] p-5 sm:p-8">
-      <CalendarDays className="mb-3 h-8 w-8 text-red-500" aria-hidden="true" />
-      <h2 id="appointment-title" className="text-2xl font-bold text-white">Solicitar un turno</h2>
-      <p className="mt-2 mb-5 text-gray-300">Después de completar el formulario, enviá el mensaje por WhatsApp. El taller te confirmará el horario.</p>
-      <form onSubmit={requestAppointment} className="grid gap-4 sm:grid-cols-2">
-        <label className="text-gray-300">Nombre y apellido
+    <section aria-labelledby="appointment-title" className="rounded-2xl border border-[#2d2d2d] bg-[#1e1e1e] p-3.5 sm:p-6">
+      <h2 id="appointment-title" tabIndex={-1} className="flex scroll-mt-24 items-center gap-2 text-lg font-bold text-white focus-visible:outline-2 focus-visible:outline-red-400 sm:text-2xl">
+        <CalendarDays className="size-5 shrink-0 text-red-400 sm:size-6" aria-hidden="true" />
+        Solicitar un turno
+      </h2>
+      <p className="mt-1.5 mb-3 text-sm text-gray-300 sm:mb-4">Enviá el formulario por WhatsApp. El taller te confirmará el horario.</p>
+      <form onSubmit={requestAppointment} className="grid gap-2.5 text-sm min-[360px]:grid-cols-2 sm:gap-3">
+        <label className="flex min-w-0 flex-col justify-between text-gray-300">Nombre y apellido
           <input name="name" autoComplete="name" required maxLength={100} className={inputClass} />
         </label>
-        <label className="text-gray-300">Marca y modelo del vehículo
+        <label className="flex min-w-0 flex-col justify-between text-gray-300">Marca y modelo
           <input name="vehicle" required maxLength={100} className={inputClass} />
         </label>
-        <label className="text-gray-300 sm:col-span-2">Servicio que necesitás
+        <label className="col-span-full text-gray-300">Servicio que necesitás
           <input name="service" required maxLength={140} className={inputClass} placeholder="Ej. cambio de aceite o revisión de frenos" />
         </label>
         <label className="min-w-0 text-gray-300">Fecha preferida
           <input name="date" type="date" min={workshopDate.format()} required className={inputClass} />
         </label>
-        <label className="text-gray-300">Horario preferido
+        <label className="min-w-0 text-gray-300">Horario preferido
           <select name="time" className={inputClass}>
             <option>Sin preferencia</option>
             <option>Mañana</option>
             <option>Tarde</option>
           </select>
         </label>
-        <label className="text-gray-300 sm:col-span-2">Detalles <span className="text-sm text-gray-400">(opcional)</span>
-          <textarea name="details" rows={3} maxLength={500} className={inputClass} />
+        <label className="col-span-full text-gray-300">Detalles <span className="text-gray-400">(opcional)</span>
+          <textarea name="details" rows={2} maxLength={500} className={inputClass} />
         </label>
-        {error && <p role="alert" className="text-red-400 sm:col-span-2">{error}</p>}
-        <button type="submit" disabled={!available} className="garage-speed-button inline-flex items-center justify-center gap-2 justify-self-start px-5 py-3 rounded-lg bg-green-600 hover:bg-green-700 font-semibold text-white disabled:opacity-55 sm:col-span-2">
+        {error && <p role="alert" className="col-span-full text-red-400">{error}</p>}
+        <button type="submit" disabled={!available} className="garage-speed-button col-span-full inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800 disabled:opacity-55 sm:justify-self-start">
           <MessageCircle className="w-5 h-5" aria-hidden="true" /> <SpeedLabel>Solicitar por WhatsApp</SpeedLabel>
         </button>
       </form>

@@ -175,6 +175,7 @@ body {
 }
 
 @media (max-width: 39.99rem) {
+  .garage-hero { min-height: 100svh; }
   .garage-hero-photo { background-position: 59% center; }
   .garage-hero-shade {
     background: linear-gradient(0deg, #0a0a0a, transparent 28%),
@@ -539,6 +540,79 @@ body {
 .garage-home-offers {
   background: radial-gradient(ellipse at 20% 0%, rgb(135 28 40 / 19%), transparent 70%), #120d0f;
   border-block: 1px solid #3c242a;
+}
+
+.garage-links {
+  background: radial-gradient(ellipse at 50% 100%, #241015, transparent 75%), #0a0a0a;
+}
+
+.garage-link-card {
+  --card-accent: #fb7185;
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #483338;
+  border-radius: 1.25rem;
+  background: #191316;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.garage-link-card:is(:hover, :focus-visible) {
+  border-color: var(--card-accent);
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--card-accent) 24%, transparent);
+}
+
+.garage-link-card:focus-visible { outline: 2px solid var(--card-accent); outline-offset: 3px; }
+.garage-link-offers { --card-accent: #fbbf8c; }
+.garage-link-appointment { --card-accent: #bdaeff; }
+.garage-link-contact { --card-accent: #8dd4b7; }
+
+.garage-link-visual {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(5.5rem, 14vw, 9rem);
+  overflow: hidden;
+  color: var(--card-accent);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--card-accent) 22%, transparent), transparent 73%);
+}
+
+.garage-link-visual::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(circle, currentColor 1px, transparent 1px);
+  background-size: 13px 13px;
+  mask-image: radial-gradient(ellipse, #000, transparent 74%);
+  opacity: .42;
+}
+
+.garage-link-visual svg {
+  width: clamp(2rem, 6vw, 3.5rem);
+  height: auto;
+  filter: drop-shadow(0 0 .55rem currentColor);
+  transition: transform .4s var(--garage-ease-out);
+}
+
+.garage-link-parts:is(:hover, :focus-visible) svg { transform: rotate(65deg); }
+.garage-link-offers:is(:hover, :focus-visible) svg { transform: translateX(.4rem) rotate(-18deg); }
+.garage-link-appointment:is(:hover, :focus-visible) svg { transform: translateY(-.35rem); }
+.garage-link-contact:is(:hover, :focus-visible) svg { transform: scale(1.18); }
+
+.garage-link-copy { flex: 1; padding: .8rem .8rem 1.8rem; }
+.garage-link-arrow { position: absolute; bottom: .65rem; right: .8rem; color: var(--card-accent); }
+
+@media (min-width: 40rem) {
+  .garage-link-copy { padding: 1rem 1.15rem 2.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garage-link-card, .garage-link-visual svg { transition: none; }
+  .garage-link-card:is(:hover, :focus-visible) .garage-link-visual svg { transform: none; }
 }
 
 .garage-hardware {

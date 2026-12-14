@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, MessageCircle, Shield, Clock, Star, Car } from 'lucide-react'
+import { ArrowRight, CalendarDays, Car, Cog, MessageCircle, Tags } from 'lucide-react'
 import { buildWhatsAppUrl } from '../lib/format'
 import type { Product } from '../types'
 import SpeedLabel from '../components/SpeedLabel'
 import ProductCard from '../components/ProductCard'
 import { activeOffersQuery } from '../lib/activeOffers'
+
+const garageLinks = [
+  { icon: Cog, title: 'Repuestos', description: 'Encontrá piezas para tu vehículo.', to: '/productos', effect: 'parts', entrance: { rotate: -65 } },
+  { icon: Tags, title: 'Ofertas', description: 'Mirá los descuentos disponibles.', to: '/ofertas', effect: 'offers', entrance: { x: -18, rotate: -20 } },
+  { icon: CalendarDays, title: 'Turnos de taller', description: 'Elegí cuándo traer tu vehículo.', to: '/contacto#appointment-title', effect: 'appointment', entrance: { y: -14, scale: 0.84 } },
+  { icon: MessageCircle, title: 'Contacto', description: 'Consultá horarios y ubicación.', to: '/contacto', effect: 'contact', entrance: { scale: 0.55 } },
+] as const
 
 interface HomeProps {
   whatsappNumber: string
@@ -116,29 +123,34 @@ export default function Home({ whatsappNumber, config, onAddToCart, onOpenGarage
         </div>
       </section>
 
-      <section className="py-8 sm:py-16 bg-[#0a0a0a]" aria-label="Servicios de MOTORX GARAGE">
+      <section className="garage-links py-10 sm:py-16" aria-labelledby="garage-links-title">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-            {[
-              { icon: Shield, title: 'Calidad Garantizada', desc: 'Repuestos originales y de las mejores marcas del mercado.' },
-              { icon: Clock, title: 'Atención Rápida', desc: 'Respuesta inmediata por WhatsApp y servicio ágil en taller.' },
-              { icon: Star, title: 'Experiencia', desc: 'Años de experiencia en el rubro automotriz a tu servicio.' },
-            ].map((feat, i) => (
+          <h2 id="garage-links-title" className="mb-4 text-2xl font-bold tracking-tight text-white sm:mb-7 sm:text-4xl">Explorá el taller</h2>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {garageLinks.map(({ icon: Icon, title, description, to, effect, entrance }, index) => (
               <motion.div
-                key={feat.title}
-                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: reduceMotion ? 0 : 0.48, delay: reduceMotion ? 0 : i * 0.09, ease: [0.22, 0.61, 0.36, 1] }}
-                className="flex flex-col items-start gap-2.5 p-3.5 sm:gap-4 sm:p-6 bg-[#1e1e1e] rounded-xl border border-[#2d2d2d] hover:border-red-500/20 transition-all duration-300"
+                key={to}
+                initial={reduceMotion ? false : 'hidden'}
+                whileInView="visible"
+                variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: reduceMotion ? 0 : 0.42, delay: reduceMotion ? 0 : index * 0.07, ease: [0.22, 0.61, 0.36, 1] }}
               >
-                <div className="p-3 bg-red-500/10 rounded-lg shrink-0">
-                  <feat.icon className="w-6 h-6 text-red-500" />
-                </div>
-                <div>
-                  <h3 className="text-white font-semibold mb-1">{feat.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{feat.desc}</p>
-                </div>
+                <Link to={to} className={`garage-link-card garage-link-${effect}`}>
+                  <div className="garage-link-visual" aria-hidden="true">
+                    <motion.span
+                      variants={{ hidden: entrance, visible: { x: 0, y: 0, rotate: 0, scale: 1 } }}
+                      transition={{ type: 'spring', stiffness: 170, damping: 13, delay: index * 0.07 }}
+                    >
+                      <Icon strokeWidth={1.55} />
+                    </motion.span>
+                  </div>
+                  <div className="garage-link-copy">
+                    <h3 className="font-semibold leading-tight text-white sm:text-lg">{title}</h3>
+                    <p className="mt-1 text-sm leading-snug text-gray-300">{description}</p>
+                  </div>
+                  <ArrowRight className="garage-link-arrow size-4" aria-hidden="true" />
+                </Link>
               </motion.div>
             ))}
           </div>
